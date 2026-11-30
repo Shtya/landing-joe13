@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
 import Button from '../ui/Button';
 import SectionHead from '../ui/SectionHead';
+import Icon3D from '../Icon3D';
 import { gsap } from '../motion';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -14,8 +15,12 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
  * image drifts inside its frame for depth, and a bar tracks progress.
  * Below 1024px, or with reduced motion, it is a native swipe carousel with
  * scroll-snap — no pinning.
+ *
+ * Items are our products and client projects (work.js). Each card shows a
+ * screenshot (or the project's 3D icon on a glow), opens its detail page at
+ * /[locale]/work/[slug], and links to the live site when there is one.
  */
-export default function Work({ copy, index, headingId, onNavigate, isArabic }) {
+export default function Work({ copy, index, headingId, isArabic }) {
   const w = copy.work;
   const items = w.items;
   const pinRef = useRef(null);
@@ -46,7 +51,9 @@ export default function Work({ copy, index, headingId, onNavigate, isArabic }) {
           onUpdate: (self) => gsap.set(barRef.current, { scaleX: self.progress }),
         },
       });
-      track.querySelectorAll('.j13-case__img').forEach((img) => {
+      // Only the blurred backdrop drifts: the screenshot itself stays whole and
+      // still (tall ones scroll vertically on hover instead).
+      track.querySelectorAll('.j13-case__bg').forEach((img) => {
         gsap.fromTo(
           img,
           { xPercent: -6 * sign },
@@ -82,35 +89,46 @@ export default function Work({ copy, index, headingId, onNavigate, isArabic }) {
         <div ref={viewportRef} className="j13-work__viewport">
           <ol ref={trackRef} className="j13-work__track">
             {items.map((it, i) => (
-              <li key={it.title} className="j13-case">
-                <article className="j13-glass j13-case__card" aria-labelledby={`case-${i}`}>
-                  <figure className="j13-case__media">
-                    <Image className="j13-case__img" src={it.preview} alt="" fill sizes="(max-width: 1023px) 86vw, 46vw" />
-                    <span className="j13-case__num" aria-hidden="true">
+              <li key={it.slug} className="j13-case">
+                <article className={`j13-glass j13-case__card${it.cover ? '' : ' is-art'}`} aria-labelledby={`case-${it.slug}`}>
+                  {/* The whole screenshot is always in view. A wide one sits on a blurred
+                      copy of itself; a full-page one fills the width and scrolls from top
+                      to bottom while the card is hovered. */}
+                  <a
+                    className={`j13-case__media${it.full ? ' is-tall' : it.cover ? ' is-fit' : ''}`}
+                    href={`/${copy.locale}/work/${it.slug}`}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    style={it.full ? { '--scroll-dur': `${Math.max(3, Math.round(it.full.height / it.full.width * 2.4))}s` } : undefined}
+                  >
+                    {it.full ? (
+                      <Image className="j13-case__img" src={it.full.src} alt="" fill quality={85} sizes="(max-width: 1023px) 86vw, 46vw" />
+                    ) : it.cover ? (
+                      <>
+                        <Image className="j13-case__bg" src={it.cover} alt="" fill quality={40} sizes="20vw" />
+                        <Image className="j13-case__img" src={it.cover} alt="" fill quality={85} sizes="(max-width: 1023px) 86vw, 46vw" />
+                      </>
+                    ) : (
+                      <span className="j13-case__art">
+                        <Icon3D name={it.icon} size={168} />
+                      </span>
+                    )}
+                    <span className="j13-case__num">
                       {String(i + 1).padStart(2, '0')}
                       <small>/{String(items.length).padStart(2, '0')}</small>
                     </span>
-                  </figure>
+                  </a>
                   <div className="j13-case__body">
-                    <p className="j13-case__sector">{it.sector || it.client}</p>
-                    <h3 id={`case-${i}`} className="j13-h3">
-                      {it.title}
+                    <p className="j13-case__sector">
+                      <span className={`j13-case__kind j13-case__kind--${it.kind}`}>{w.kinds[it.kind]}</span>
+                      {it.tag}
+                    </p>
+                    <h3 id={`case-${it.slug}`} className="j13-h3">
+                      <a href={`/${copy.locale}/work/${it.slug}`} className="j13-case__link">
+                        {it.name}
+                      </a>
                     </h3>
-                    <dl className="j13-case__story">
-                      <div>
-                        <dt>{w.challenge}</dt>
-                        <dd>{it.challenge}</dd>
-                      </div>
-                      <div>
-                        <dt>{w.solution}</dt>
-                        <dd>{it.solution}</dd>
-                      </div>
-                    </dl>
-                    <ul className="j13-case__results" aria-label={w.results}>
-                      {it.results.map((r) => (
-                        <li key={r}>{r}</li>
-                      ))}
-                    </ul>
+                    <p className="j13-case__summary">{it.summary}</p>
                     <div className="j13-case__foot">
                       <ul className="j13-chips" aria-label={w.stack}>
                         {it.stack.map((t) => (
@@ -119,9 +137,17 @@ export default function Work({ copy, index, headingId, onNavigate, isArabic }) {
                           </li>
                         ))}
                       </ul>
-                      <Button variant="secondary" size="sm" onClick={() => onNavigate('contact', { message: w.prefill(it.title) })}>
-                        {w.cta}
-                      </Button>
+                      <div className="j13-case__actions">
+                        <Button href={`/${copy.locale}/work/${it.slug}`} size="sm">
+                          {w.view}
+                        </Button>
+                        {it.url ? (
+                          <Button href={it.url} target="_blank" rel="noopener" variant="secondary" size="sm" arrow={false}>
+                            {w.visit}
+                            <span className="j13-sr"> ({w.opensNew})</span>
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 </article>

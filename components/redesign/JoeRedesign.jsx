@@ -81,22 +81,11 @@ export default function JoeRedesign({ locale, fontClassName }) {
     rm.addEventListener('change', onRm);
     const fonts = document.fonts?.ready ?? Promise.resolve();
     Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).then(() => setFontsOk(true));
-    // follow the OS theme until the visitor picks one
-    const sys = window.matchMedia('(prefers-color-scheme: dark)');
-    const onSys = () => {
-      let saved = null;
-      try {
-        saved = localStorage.getItem('j13-theme');
-      } catch {}
-      if (saved) return;
-      const next = sys.matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = next;
-      setTheme(next);
-    };
-    sys.addEventListener('change', onSys);
+    // Dark is the default; light only when the visitor picks it (theme toggle).
+    // The OS/browser preference is not followed: it made Chrome show the white
+    // light theme on machines where Firefox showed dark.
     return () => {
       rm.removeEventListener('change', onRm);
-      sys.removeEventListener('change', onSys);
     };
   }, []);
 

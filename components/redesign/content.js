@@ -1,4 +1,5 @@
 import { getLandingTwoContent } from '@/components/landing-2/content';
+import { getWork } from './work';
 
 /*
  * All copy for the home page, in both locales. This module is the page's i18n
@@ -82,7 +83,7 @@ export function getRedesignContent(locale) {
       { id: 'impact', name: t('Impact', 'الأثر'), shape: 'platforms' },
       { id: 'services', name: t('Services', 'الخدمات'), shape: 'services', nav: true },
       { id: 'process', name: t('Process', 'آلية العمل'), shape: 'process', nav: true },
-      { id: 'work', name: t('Work', 'الأعمال'), shape: 'work', nav: true },
+      { id: 'work', name: t('Work', 'أعمالنا'), shape: 'work', nav: true },
       { id: 'studio', name: t('About', 'من نحن'), shape: 'studio', nav: true },
       { id: 'stack', name: t('Stack', 'التقنيات'), shape: 'stack' },
       { id: 'voices', name: t('Clients', 'العملاء'), shape: 'voices' },
@@ -91,7 +92,6 @@ export function getRedesignContent(locale) {
     ],
 
     hero: {
-      badge: t('Software studio · Riyadh', 'استوديو برمجيات · الرياض'),
       lines: ar ? ['أفكار جريئة.', 'مُهندَسة', 'لتقود.'] : ['Bold ideas.', 'Engineered', 'to lead.'],
       accentLine: 1,
       // 3D scene: hint under it and the cursor label over it
@@ -127,6 +127,7 @@ export function getRedesignContent(locale) {
         'نساعد الشركات الناشئة والمؤسسات على بناء منتجات رقمية قابلة للتوسع وآمنة وجاهزة للمستقبل.',
       ),
       stackLabel: t('Typical stack', 'التقنيات المعتادة'),
+      moreTech: t('Show more technologies', 'عرض المزيد من التقنيات'),
       cta: t('Discuss this service', 'ناقش هذه الخدمة'),
       items: [
         {
@@ -181,19 +182,25 @@ export function getRedesignContent(locale) {
       pick: t('Process phases', 'مراحل العمل'),
     },
 
+    // Our products and client projects in one list (components/redesign/work.js);
+    // each card opens its own page at /[locale]/work/[slug].
     work: {
-      eyebrow: t('Selected work', 'أعمال مختارة'),
-      title: t('Products in the wild', 'منتجات تعمل في الواقع'),
-      lead: base.projects.subtitle,
-      challenge: t('Challenge', 'التحدي'),
-      solution: t('What we built', 'ما بنيناه'),
-      results: t('Results', 'النتائج'),
+      eyebrow: t('Our work', 'أعمالنا'),
+      title: t('Products we run and projects we shipped', 'منتجات نشغّلها ومشاريع أطلقناها'),
+      lead: t(
+        'Our own platforms and the systems we built for clients across Saudi Arabia — live, in use, every day.',
+        'منصاتنا الخاصة والأنظمة التي بنيناها لعملائنا في السعودية — تعمل ويستخدمها الناس كل يوم.',
+      ),
+      kinds: { product: t('Our product', 'منتجنا'), client: t('Client project', 'مشروع عميل') },
       stack: t('Stack', 'التقنيات'),
+      view: t('View project', 'عرض المشروع'),
+      visit: t('Visit site', 'زيارة الموقع'),
+      opensNew: t('opens in a new tab', 'يفتح في تبويب جديد'),
       hint: t('Keep scrolling — the work moves sideways', 'استمر في التمرير — الأعمال تتحرك أفقيًا'),
       hintTouch: t('Swipe to see every project', 'اسحب لرؤية كل المشاريع'),
       cta: t('Build something like this', 'ابنِ شيئًا مشابهًا'),
       prefill: (name) => t(`We'd like something like "${name}".`, `نريد شيئًا مثل "${name}".`),
-      items: base.projects.items,
+      items: getWork(locale),
     },
 
     studio: {

@@ -85,10 +85,12 @@ export default async function LocaleLayout({ children, params: { locale } }) {
                 var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                 var stored = localStorage.getItem('theme');
                 if (stored === 'dark' || (!stored && prefersDark)) root.classList.add('dark');
-                // Home page theme: saved choice, else the system preference. Set before
+                // Home page theme: the visitor's saved choice, else dark (the brand theme).
+                // Not the system preference: browsers report it differently (a light Chrome
+                // appearance showed white cards while Firefox stayed dark). Set before
                 // first paint so the page never flashes the wrong theme.
                 var j13 = localStorage.getItem('j13-theme');
-                root.setAttribute('data-theme', j13 === 'light' || j13 === 'dark' ? j13 : (prefersDark ? 'dark' : 'light'));
+                root.setAttribute('data-theme', j13 === 'light' ? 'light' : 'dark');
               } catch(e) {}
             `,
           }}

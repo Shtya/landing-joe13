@@ -2,6 +2,7 @@ import Glyph from '../Glyph';
 import Icon3D from '../Icon3D';
 import Button from '../ui/Button';
 import SectionHead from '../ui/SectionHead';
+import ChipRail from '../ui/ChipRail';
 
 // which contact-form choice each service pre-selects
 const SERVICE_TO_FORM = { strategy: 'other', design: 'other', web: 'web', mobile: 'mobile', cloud: 'cloud', data: 'ai' };
@@ -9,8 +10,10 @@ const SERVICE_TO_FORM = { strategy: 'other', design: 'other', web: 'web', mobile
 /*
  * Services as a bento: six tiles of different sizes (strategy leads, data &
  * AI closes as a wide band). Each tile tilts toward the pointer under a
- * spotlight; its stack chips slide up on hover / focus; the round arrow opens
- * the brief with that service already chosen.
+ * spotlight; its stack chips sit on one line (ChipRail: glides on hover, arrow
+ * to page) so every title lines up; the round arrow opens the brief with that
+ * service already chosen. On wide screens the two tiles beside strategy lay
+ * out sideways (icon | text), which keeps the strategy tile short.
  */
 export default function Services({ copy, index, headingId, onNavigate }) {
   const s = copy.services;
@@ -22,18 +25,12 @@ export default function Services({ copy, index, headingId, onNavigate }) {
           <li key={it.key} className={`j13-glass j13-svc j13-svc--${it.key}`} data-tilt="3">
             <div className="j13-svc__top">
               <span className="j13-svc__num">{String(i + 1).padStart(2, '0')}</span>
-              <Icon3D name={it.icon} size={i === 0 ? 150 : 124} className="j13-svc__icon" />
+              <Icon3D name={it.icon} size={i === 0 ? 300 : 124} className="j13-svc__icon" />
             </div>
             <div className="j13-svc__body">
               <h3 className="j13-h3">{it.title}</h3>
               <p className="j13-svc__desc">{it.desc}</p>
-              <ul className="j13-chips j13-svc__chips" aria-label={s.stackLabel}>
-                {it.tech.map((tag) => (
-                  <li key={tag} className="j13-chip">
-                    {tag}
-                  </li>
-                ))}
-              </ul>
+              <ChipRail items={it.tech} label={s.stackLabel} moreLabel={s.moreTech} />
             </div>
             <Button
               variant="icon"

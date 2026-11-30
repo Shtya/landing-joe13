@@ -93,10 +93,6 @@ export default function Hero({ copy, isArabic, onNavigate, introReady, headingId
     <div ref={rootRef} className="j13-hero">
       <div className="j13-container j13-hero__inner">
         <div className="j13-hero__copy">
-          <p className="j13-pill" data-hero>
-            <span className="j13-pill__dot" aria-hidden="true" />
-            {hero.badge}
-          </p>
 
           <h1 id={headingId} ref={titleRef} className="j13-hero__title" aria-label={hero.lines.join(' ')}>
             {hero.lines.map((line, i) => (
