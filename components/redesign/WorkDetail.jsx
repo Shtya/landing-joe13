@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Button from './ui/Button';
 import Logo from './ui/Logo';
+import Tiers from './ui/Tiers';
 import Icon3D from './Icon3D';
 
 /*
@@ -71,7 +72,7 @@ export default function WorkDetail({ item, more, copy, locale, labels }) {
               </Button>
             ) : null}
             <Button href={`${home}#contact`} variant={item.url ? 'secondary' : 'primary'} size="lg">
-              {labels.cta}
+              {item.pricing ? labels.order : labels.cta}
             </Button>
           </div>
         </section>
@@ -87,6 +88,21 @@ export default function WorkDetail({ item, more, copy, locale, labels }) {
             )}
           </figure>
         </section>
+
+        {item.pricing ? (
+          <section className="j13-container" aria-labelledby="wd-pricing">
+            <h2 id="wd-pricing" className="j13-h3 j13-wd__section-title">
+              {item.pricing.title}
+            </h2>
+            <Tiers pricing={item.pricing} name={item.name} big />
+            {item.pricing.url ? (
+              <a href={item.pricing.url} target="_blank" rel="noopener" className="j13-navlink j13-tiers__more">
+                {labels.pricing}
+                <span className="j13-sr"> ({labels.opensNew})</span>
+              </a>
+            ) : null}
+          </section>
+        ) : null}
 
         <section className="j13-container j13-wd__grid" aria-labelledby="wd-about">
           <div className="j13-wd__about">

@@ -1,0 +1,312 @@
+/*
+ * Documents (WhatsApp tab) — a "writer's studio" in the Studio language of the other tabs.
+ *
+ * The editor sits on the tinted canvas as two floating sheets: History on the start side and
+ * the paper with its glass command bar. History rows read like a file list (active rail, native
+ * alignment for Arabic titles). The editor's popups (Type, Review words, word lookup, share
+ * visitors) share one surface.
+ *
+ * Presentation only. The editor is shared with /dashboard/super-admin/document-editor and Learn
+ * lectures, so every rule is scoped: in-tree parts under .wa-documents-editor (the class only the
+ * WhatsApp tab passes), portaled panels under body:has(…[data-wa-tab='documents']).
+ */
+
+/* ═════════════════ canvas + sheets (desktop) ═════════════════ */
+@media (min-width: 769px) {
+	html body .wa-web-desktop[data-wa-tab='documents']:not(#wa-dc):not(#wa-dc2) .wa-web-main,
+	html body .wa-web-desktop[data-wa-tab='documents']:not(#wa-dc):not(#wa-dc2) .wa-web-workspace,
+	html body .wa-web-desktop[data-wa-tab='documents']:not(#wa-dc):not(#wa-dc2) .wa-documents-pane {
+		background: color-mix(in srgb, var(--d-wall, #f5f1eb) 62%, #e4ded4) !important;
+		border: 0 !important;
+		box-shadow: none !important;
+	}
+	html.dark body .wa-web-desktop[data-wa-tab='documents']:not(#wa-dc):not(#wa-dc2) :is(.wa-web-main, .wa-web-workspace, .wa-documents-pane),
+	html[data-theme-mode='dark'] body .wa-web-desktop[data-wa-tab='documents']:not(#wa-dc):not(#wa-dc2) :is(.wa-web-main, .wa-web-workspace, .wa-documents-pane) {
+		background: #0d0e0e !important;
+	}
+
+	.wa-documents-editor {
+		padding: 12px 12px 12px 2px;
+	}
+	[dir='rtl'] .wa-documents-editor,
+	.wa-documents-editor:dir(rtl) {
+		padding: 12px 2px 12px 12px;
+	}
+	.wa-documents-editor .sd-shell--md {
+		background: transparent;
+		border: 0;
+		overflow: visible;
+	}
+	.wa-documents-editor .sd-history,
+	.wa-documents-editor .sd-main {
+		border: 1px solid var(--sd-line);
+		border-radius: 20px;
+		box-shadow: 0 1px 2px rgba(28, 25, 23, 0.05), 0 16px 36px -22px rgba(28, 25, 23, 0.35);
+		overflow: hidden;
+	}
+	:is(html.dark, html[data-theme-mode='dark']) .wa-documents-editor :is(.sd-history, .sd-main) {
+		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 36px -20px rgba(0, 0, 0, 0.75);
+	}
+	/* the history sheet keeps a gutter to the paper; a closed column (width 0) hides it entirely */
+	.wa-documents-editor .sd-history {
+		margin-inline-end: 12px;
+	}
+	.wa-documents-editor .sd-shell--md:not(.has-history) .sd-history {
+		border-width: 0;
+		box-shadow: none;
+	}
+}
+
+/* ═════════════════ command bar ═════════════════ */
+/*
+ * Glass only above 520px: a backdrop-filter makes the bar the containing block for fixed children,
+ * and below 521px the timer popover is `position: fixed` to the bottom of the screen.
+ */
+@media (min-width: 521px) {
+	.wa-documents-editor .sd-chrome--editor {
+		background: color-mix(in srgb, var(--sd-surface) 86%, transparent);
+		-webkit-backdrop-filter: saturate(1.4) blur(14px);
+		backdrop-filter: saturate(1.4) blur(14px);
+	}
+}
+/* (the toolbar overlap fix itself now lives in the shared smart-document.css) */
+/* the pane is narrower than the window: go icon-only a little earlier than the shared 1280px */
+@media (max-width: 1500px) {
+	.wa-documents-editor .sd-chrome-actions .sd-tool-label {
+		display: none;
+	}
+	.wa-documents-editor .sd-chrome-actions .sd-tool-group .sd-tool-btn {
+		width: 34px;
+		padding: 0;
+	}
+}
+/* below 1200px the title needs the room more than the Auto / RTL / LTR words (icons + titles stay) */
+@media (min-width: 601px) and (max-width: 1200px) {
+	.wa-documents-editor .sd-dir-seg .sd-seg-label,
+	.wa-documents-editor .sd-export-label {
+		display: none;
+	}
+	.wa-documents-editor .sd-tool-btn.sd-export-btn {
+		width: 36px;
+		padding: 0;
+	}
+}
+.wa-documents-editor .sd-seg {
+	background: color-mix(in srgb, var(--sd-ink) 5%, transparent);
+	box-shadow: inset 0 1px 2px rgba(28, 25, 23, 0.06);
+	border-radius: 12px;
+}
+.wa-documents-editor .sd-seg > button {
+	border-radius: 9px;
+	transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.wa-documents-editor .sd-seg > button.is-active {
+	color: var(--sd-accent-strong);
+	box-shadow: 0 1px 2px rgba(28, 25, 23, 0.1), 0 6px 14px -8px rgba(28, 25, 23, 0.35);
+}
+.wa-documents-editor .sd-chrome-title {
+	font-size: 15.5px;
+	font-weight: 700;
+}
+.wa-documents-editor .sd-tool-btn {
+	border-radius: 10px;
+}
+.wa-documents-editor .sd-export-btn {
+	border-radius: 999px;
+	padding-inline: 14px;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 18px -10px var(--sd-accent);
+}
+
+/* ═════════════════ history ═════════════════ */
+.wa-documents-editor .sd-history-head {
+	background: transparent;
+}
+.wa-documents-editor .sd-history-list {
+	padding: 8px;
+}
+.wa-documents-editor .sd-history-item {
+	border-radius: 12px;
+	margin-block-end: 2px;
+}
+.wa-documents-editor .sd-history-item:hover {
+	background: var(--sd-hover);
+}
+.wa-documents-editor .sd-history-item.is-active {
+	background: var(--sd-accent-soft);
+	box-shadow: inset 3px 0 0 var(--sd-accent);
+}
+[dir='rtl'] .wa-documents-editor .sd-history-item.is-active,
+.wa-documents-editor .sd-history-item.is-active:dir(rtl) {
+	box-shadow: inset -3px 0 0 var(--sd-accent);
+}
+.wa-documents-editor .sd-history-item.is-active .sd-history-item-title {
+	color: var(--sd-ink);
+	font-weight: 650;
+}
+/*
+ * An Arabic title in an English list sat centred: the clamped -webkit-box shrank to its text
+ * and plaintext bidi aligned it inside a full-width line. Fill the row, align to the start of
+ * the list, and let the text keep its own direction.
+ */
+.wa-documents-editor .sd-history-item-title {
+	width: 100%;
+	text-align: start;
+}
+.wa-documents-editor .sd-history-item-title:dir(ltr),
+.wa-documents-editor .sd-history-item-open:dir(ltr) .sd-history-item-title {
+	text-align: left;
+}
+.wa-documents-editor .sd-history-item-open:dir(rtl) .sd-history-item-title {
+	text-align: right;
+}
+.wa-documents-editor .sd-history-item-meta {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ═════════════════ paper ═════════════════ */
+.wa-documents-editor .sd-canvas {
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--sd-accent) 40%, transparent) transparent;
+}
+.wa-documents-editor .sd-canvas::-webkit-scrollbar {
+	width: 10px;
+}
+.wa-documents-editor .sd-canvas::-webkit-scrollbar-thumb {
+	border: 3px solid transparent;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--sd-accent) 45%, transparent) padding-box;
+}
+.wa-documents-editor .sd-canvas::-webkit-scrollbar-track {
+	margin-block: 14px;
+}
+
+/* ═════════════════ popups (portaled, only while this tab is open) ═════════════════ */
+body:has(.wa-web-desktop[data-wa-tab='documents']) :is(.sd-typo-panel, .sd-shelf, .sd-lookup) {
+	border-radius: 20px;
+	box-shadow: 0 30px 70px -26px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(28, 25, 23, 0.07);
+	animation: wa-dc-pop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:is(html.dark, html[data-theme-mode='dark']) body:has(.wa-web-desktop[data-wa-tab='documents']) :is(.sd-typo-panel, .sd-shelf, .sd-lookup) {
+	box-shadow: 0 30px 70px -26px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/* ═════════════════ phone ═════════════════ */
+@media (max-width: 768px) {
+	.wa-documents-editor .sd-chrome--editor {
+		border-bottom-color: var(--sd-line);
+	}
+}
+/* (the phone toolbar fix lives in the shared smart-document.css too) */
+
+@keyframes wa-dc-pop {
+	from {
+		opacity: 0;
+		transform: translateY(4px) scale(0.985);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	body:has(.wa-web-desktop[data-wa-tab='documents']) :is(.sd-typo-panel, .sd-shelf, .sd-lookup) {
+		animation: none;
+	}
+}
+
+/* ───── Documents on a phone: the whole screen is for writing, one even row of tools ───── */
+@media (max-width: 768px) {
+	html body .wa-documents-pane:not(#wa-dp) {
+		min-block-size: 100dvh;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome--editor:not(.sd-chrome--compact) {
+		gap: 4px 6px;
+		padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+	}
+	/* back arrow · history · title */
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-lead {
+		gap: 2px;
+		align-items: center;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-lead > .sd-tool-btn {
+		inline-size: 34px;
+		block-size: 34px;
+		min-inline-size: 34px;
+		padding: 0;
+		border-radius: 10px;
+		color: var(--sd-ink-2, #4b5563);
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-back-btn {
+		color: var(--sd-ink, #111827);
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-identity {
+		margin-inline-start: 4px;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-title {
+		font-size: 15px;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-sub {
+		font-size: 11.5px;
+	}
+	/* switches: two compact pills */
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-center {
+		gap: 4px;
+		align-items: center;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-center .sd-seg {
+		padding: 2px;
+		gap: 0;
+		border-radius: 10px;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-center .sd-seg button {
+		inline-size: 30px;
+		block-size: 28px;
+		min-block-size: 28px;
+		border-radius: 8px;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-center .sd-seg svg {
+		width: 15px;
+		height: 15px;
+	}
+	/* tools: the same 32px square each, the export a small filled square (not a big circle) */
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions {
+		align-items: center;
+		gap: 0;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions :is(.sd-tool-btn, .sd-chrome-timer .hb-toolbtn) {
+		inline-size: 32px;
+		min-inline-size: 32px;
+		block-size: 32px;
+		padding: 0;
+		border-radius: 9px;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions :is(.sd-tool-btn, .sd-chrome-timer .hb-toolbtn) svg {
+		width: 17px;
+		height: 17px;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions .sd-tool-group {
+		gap: 0;
+		padding: 0;
+		border: 0;
+		margin: 0;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions .sd-tool-group + .sd-tool-group,
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions .sd-tool-group + .sd-export-btn {
+		margin-inline-start: 4px;
+		padding-inline-start: 4px;
+		border-inline-start: 1px solid var(--sd-line, rgba(15, 23, 42, 0.1));
+		border-radius: 0;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions .sd-tool-group + .sd-export-btn {
+		border-inline-start: 0;
+		margin-inline-start: 6px;
+		padding-inline-start: 0;
+		border-radius: 9px;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions .sd-export-btn {
+		box-shadow: none;
+	}
+	html body .wa-documents-editor:not(#wa-dp) .sd-chrome-actions .sd-export-label {
+		display: none;
+	}
+}

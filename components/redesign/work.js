@@ -11,6 +11,8 @@
 //            scrolls through it on hover
 //   gallery  more screenshots for the detail page
 //   icon     3D icon from /public/icons/3d for entries without a screenshot
+//   pricing  { currency: 'SAR' | 'USD', tiers: [{ size, price }], url } price per user
+//            per month by team size; `url` is the product's own pricing page
 //   stack    technologies, as verified in each project's package.json
 //
 // Screenshots: Athar and EliteGate captured at 2× (scripts/capture-work.mjs);
@@ -46,6 +48,16 @@ export const WORK = [
     url: { en: 'https://atharhr.com/en', ar: 'https://atharhr.com/ar' },
     cover: { en: '/work/athar/cover.webp', ar: '/work/athar/ar.webp' },
     gallery: ['/products/athar/employees-laptop.webp', '/products/athar/attendance-devices.webp'],
+    pricing: {
+      currency: 'SAR',
+      // as published on atharhr.com/pricing: change both together
+      url: L('https://atharhr.com/en/pricing', 'https://atharhr.com/ar/pricing'),
+      tiers: [
+        { size: L('Under 50', 'أقل من 50'), price: 16 },
+        { size: L('50–100', '50 إلى 100'), price: 13 },
+        { size: L('Over 100', 'أكثر من 100'), price: 11 },
+      ],
+    },
     logo: { dark: '/products/athar/logo-on-dark.png', light: '/products/athar/logo-on-light.png' },
     featured: true,
   },
@@ -104,6 +116,14 @@ export const WORK = [
     ),
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'TypeORM', 'MUI', 'Mapbox'],
     url: { en: 'https://rpg.joe-mi.com/en/dashboard', ar: 'https://rpg.joe-mi.com/ar/dashboard' },
+    pricing: {
+      currency: 'USD',
+      tiers: [
+        { size: L('1–50', '1 إلى 50'), price: 15 },
+        { size: L('51–100', '51 إلى 100'), price: 13 },
+        { size: L('Over 100', 'أكثر من 100'), price: 11 },
+      ],
+    },
     cover: '/work/joe-mi-rpg/cover.webp',
     full: { src: '/work/joe-mi-rpg/full.webp', width: 1568, height: 2744 },
   },
@@ -186,6 +206,14 @@ export const WORK = [
       ['تدقيق الرحلات', 'الاستبيانات', 'الملاحظات', 'تقارير مباشرة', 'الخرائط'],
     ),
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'MongoDB', 'Socket.IO', 'Firebase'],
+    pricing: {
+      currency: 'SAR',
+      tiers: [
+        { size: L('1–50', '1 إلى 50'), price: 50 },
+        { size: L('51–100', '51 إلى 100'), price: 45 },
+        { size: L('Over 100', 'أكثر من 100'), price: 40 },
+      ],
+    },
     icon: 'verify',
   },
   {
@@ -219,6 +247,19 @@ export const WORK = [
 
 const pick = (v, locale) => (v && typeof v === 'object' && !Array.isArray(v) && ('en' in v || 'ar' in v) ? v[locale] ?? v.en : v);
 
+const CURRENCY = { SAR: L('SAR', 'ريال'), USD: L('USD', 'دولار') };
+
+const pricingFor = (pricing, locale) =>
+  pricing && {
+    title: pick(L('Packages', 'الباقات'), locale),
+    users: pick(L('users', 'مستخدم'), locale),
+    unit: pick(L('per user / month', 'لكل مستخدم شهريًا'), locale),
+    code: pricing.currency,
+    currency: pick(CURRENCY[pricing.currency], locale),
+    url: pick(pricing.url, locale),
+    tiers: pricing.tiers.map((tier) => ({ ...tier, size: pick(tier.size, locale) })),
+  };
+
 /** The catalogue resolved for one locale (strings, arrays and per-locale assets). */
 export function getWork(locale) {
   return WORK.map((w) => ({
@@ -230,6 +271,7 @@ export function getWork(locale) {
     features: pick(w.features, locale),
     url: pick(w.url, locale),
     cover: pick(w.cover, locale),
+    pricing: pricingFor(w.pricing, locale),
   }));
 }
 

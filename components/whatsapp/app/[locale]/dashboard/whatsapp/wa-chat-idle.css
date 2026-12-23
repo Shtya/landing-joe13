@@ -1,0 +1,409 @@
+/*
+ * Empty chat pane — "Relay": a living map of conversations.
+ *
+ * Motion is driven by GSAP (WhatsAppChatIdlePane.jsx), seeked to a page-level clock, so
+ * remounts and style recalculations never restart it. This file only lays out and themes
+ * the SVG scene; the one CSS loop left (typing dots) is harmless if restarted.
+ */
+
+html .wa-chat-idle:not(#wa-idle) {
+	--idle-bg: #f7f5f3;
+	--idle-surface: #ffffff;
+	--idle-edge: rgba(11, 20, 26, 0.08);
+	--idle-route: rgba(11, 20, 26, 0.16);
+	--idle-in: #e9edef;
+	--idle-in-line: #b9c2c7;
+	--idle-out: #d9fdd3;
+	--idle-out-line: #8fd19a;
+	--idle-tick: #8696a0;
+	--idle-tick-read: #53bdeb;
+	--idle-accent: #1daa61;
+	--idle-glow: rgba(29, 170, 97, 0.2);
+	--idle-heart: #f15c6d;
+	--idle-face: rgba(255, 255, 255, 0.82);
+	--idle-wall-opacity: 0.07;
+	--idle-text: #111b21;
+	--idle-text-2: #667781;
+	/* People: muted, distinct, never rainbow */
+	--idle-t0a: #25d366;
+	--idle-t0b: #128c7e;
+	--idle-t1a: #f6b38e;
+	--idle-t1b: #e07a5f;
+	--idle-t2a: #9cc8f2;
+	--idle-t2b: #5b8def;
+	--idle-t3a: #c9b6f2;
+	--idle-t3b: #8e72d8;
+	--idle-t4a: #f2d27e;
+	--idle-t4b: #d9a441;
+
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+	overflow: hidden;
+	background: var(--idle-bg);
+	color: var(--idle-text);
+	isolation: isolate;
+}
+
+html.dark .wa-chat-idle:not(#wa-idle) {
+	--idle-bg: #161717;
+	--idle-surface: #1d1f1f;
+	--idle-edge: rgba(255, 255, 255, 0.07);
+	--idle-route: rgba(255, 255, 255, 0.14);
+	--idle-in: #2e3030;
+	--idle-in-line: #5b5f5f;
+	--idle-out: #144d37;
+	--idle-out-line: #2f8a5f;
+	--idle-tick: #8a9296;
+	--idle-accent: #21c063;
+	--idle-glow: rgba(33, 192, 99, 0.18);
+	--idle-face: rgba(255, 255, 255, 0.7);
+	--idle-wall-opacity: 0.05;
+	--idle-text: #fafafa;
+	--idle-text-2: #a5a5a5;
+}
+
+html .wa-chat-idle:not(#wa-idle) .wa-chat-idle__stage {
+	overflow: visible;
+	max-height: none;
+	display: flex;
+	width: 100%;
+	max-width: 620px;
+	flex-direction: column;
+	align-items: center;
+	/* Viewport-based (not a container query): chat-list reflows can't touch it. */
+	font-size: clamp(11px, 1.35vw, 16px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scene                                                              */
+/* ------------------------------------------------------------------ */
+.wa-relay {
+	position: relative;
+	width: 34em;
+	max-width: 100%;
+	aspect-ratio: 600 / 420;
+	margin-bottom: 1.6em;
+	perspective: 1200px;
+}
+
+/* The WhatsApp doodle wallpaper, fading out toward the edges */
+.wa-relay__wallpaper {
+	position: absolute;
+	inset: -12% -18%;
+	background: url('/bg-whatsapp.svg') center / 26em auto repeat;
+	opacity: var(--idle-wall-opacity);
+	mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+	-webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+	pointer-events: none;
+}
+
+html.dark .wa-relay__wallpaper {
+	filter: invert(1);
+}
+
+.wa-relay-tilt {
+	position: absolute;
+	inset: 0;
+	transform-style: preserve-3d;
+	will-change: transform;
+}
+
+.wa-relay-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+/* Gradient stops (themeable) */
+.wa-relay-stop--0a { stop-color: var(--idle-t0a); }
+.wa-relay-stop--0b { stop-color: var(--idle-t0b); }
+.wa-relay-stop--1a { stop-color: var(--idle-t1a); }
+.wa-relay-stop--1b { stop-color: var(--idle-t1b); }
+.wa-relay-stop--2a { stop-color: var(--idle-t2a); }
+.wa-relay-stop--2b { stop-color: var(--idle-t2b); }
+.wa-relay-stop--3a { stop-color: var(--idle-t3a); }
+.wa-relay-stop--3b { stop-color: var(--idle-t3b); }
+.wa-relay-stop--4a { stop-color: var(--idle-t4a); }
+.wa-relay-stop--4b { stop-color: var(--idle-t4b); }
+.wa-relay-stop--glow { stop-color: var(--idle-accent); stop-opacity: 0.22; }
+.wa-relay-stop--glow-out { stop-color: var(--idle-accent); stop-opacity: 0; }
+
+/* Routes and trails */
+.wa-relay-route {
+	fill: none;
+	stroke: var(--idle-route);
+	stroke-width: 1.4;
+	stroke-dasharray: 1.5 7;
+	stroke-linecap: round;
+}
+
+.wa-relay-path {
+	fill: none;
+	stroke: none;
+}
+
+.wa-relay-trail {
+	fill: none;
+	stroke: var(--idle-tick);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-dasharray: 100;
+	stroke-dashoffset: 100;
+	opacity: 0.55;
+}
+
+.wa-relay-trail.is-mine {
+	stroke: var(--idle-accent);
+	opacity: 0.9;
+}
+
+/* Centre */
+.wa-relay-core__glow {
+	opacity: 0.6;
+}
+
+.wa-relay-core__bubble {
+	fill: var(--idle-surface);
+	stroke: var(--idle-accent);
+	stroke-width: 2.6;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 6px 14px var(--idle-glow));
+}
+
+.wa-relay-core__dot {
+	fill: var(--idle-accent);
+}
+
+/* People */
+.wa-relay-disc {
+	stroke: var(--idle-surface);
+	stroke-width: 3;
+	filter: drop-shadow(0 4px 10px rgba(11, 20, 26, 0.16));
+}
+
+html.dark .wa-relay-disc {
+	filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.wa-relay-face__glyph {
+	fill: var(--idle-face);
+	stroke: none;
+}
+
+.wa-relay-face__glyph path {
+	fill: var(--idle-face);
+}
+
+.wa-relay-me-ring {
+	fill: none;
+	stroke: var(--idle-accent);
+	stroke-width: 2;
+	stroke-dasharray: 3 4;
+	opacity: 0.7;
+}
+
+.wa-relay-online {
+	fill: var(--idle-accent);
+	stroke: var(--idle-surface);
+	stroke-width: 2.6;
+}
+
+.wa-relay-ripple {
+	fill: none;
+	stroke: var(--idle-accent);
+	stroke-width: 2;
+	opacity: 0;
+}
+
+/* typing… */
+.wa-relay-typing {
+	opacity: 0;
+}
+
+.wa-relay-typing rect {
+	fill: var(--idle-surface);
+	stroke: var(--idle-edge);
+	stroke-width: 1;
+	filter: drop-shadow(0 3px 8px rgba(11, 20, 26, 0.12));
+}
+
+.wa-relay-typing__dot {
+	fill: var(--idle-tick);
+	animation: wa-relay-dot 1.05s ease-in-out infinite;
+}
+
+.wa-relay-typing__dot:nth-of-type(2) {
+	animation-delay: 0.14s;
+}
+
+.wa-relay-typing__dot:nth-of-type(3) {
+	animation-delay: 0.28s;
+}
+
+@keyframes wa-relay-dot {
+	0%,
+	60%,
+	100% {
+		opacity: 0.4;
+		transform: none;
+	}
+	30% {
+		opacity: 1;
+		transform: translateY(-2.5px);
+	}
+}
+
+/* ✓✓ */
+.wa-relay-ticks {
+	opacity: 0;
+}
+
+.wa-relay-ticks rect {
+	fill: var(--idle-surface);
+	stroke: var(--idle-edge);
+	stroke-width: 1;
+}
+
+.wa-relay-ticks path {
+	fill: none;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.wa-relay-ticks__grey path {
+	stroke: var(--idle-tick);
+}
+
+.wa-relay-ticks__read {
+	opacity: 0;
+}
+
+.wa-relay-ticks__read path {
+	stroke: var(--idle-tick-read);
+}
+
+/* reaction */
+.wa-relay-heart {
+	opacity: 0;
+}
+
+.wa-relay-heart circle {
+	fill: var(--idle-surface);
+	stroke: var(--idle-edge);
+	stroke-width: 1;
+	filter: drop-shadow(0 3px 8px rgba(241, 92, 109, 0.35));
+}
+
+.wa-relay-heart path {
+	fill: var(--idle-heart);
+}
+
+/* Messages in flight */
+.wa-relay-msg {
+	opacity: 0;
+}
+
+.wa-relay-msg > rect:first-child {
+	fill: var(--idle-in);
+	filter: drop-shadow(0 4px 10px rgba(11, 20, 26, 0.16));
+}
+
+.wa-relay-msg .wa-relay-msg__line {
+	fill: var(--idle-in-line);
+}
+
+.wa-relay-msg.is-mine > rect:first-child {
+	fill: var(--idle-out);
+}
+
+.wa-relay-msg.is-mine .wa-relay-msg__line {
+	fill: var(--idle-out-line);
+}
+
+html.dark .wa-relay-msg > rect:first-child {
+	filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+/* ------------------------------------------------------------------ */
+/* Copy                                                                */
+/* ------------------------------------------------------------------ */
+html .wa-chat-idle:not(#wa-idle) .wa-chat-idle__copy {
+	display: flex;
+	max-width: 32em;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5em;
+	text-align: center;
+}
+
+html .wa-chat-idle:not(#wa-idle) .wa-chat-idle__title {
+	margin: 0;
+	color: var(--idle-text);
+	font-size: 1.4em;
+	font-weight: 560;
+	line-height: 1.28;
+	letter-spacing: -0.02em;
+	white-space: normal;
+	background: none;
+	-webkit-text-fill-color: currentColor;
+}
+
+html .wa-chat-idle:not(#wa-idle) .wa-chat-idle__hint {
+	margin: 0;
+	color: var(--idle-text-2);
+	font-size: 1em;
+	line-height: 1.45;
+}
+
+html .wa-chat-idle:not(#wa-idle) .wa-chat-idle__unread {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55em;
+	margin-top: 0.35em;
+	padding: 0.4em 0.95em;
+	border: 1px solid color-mix(in srgb, var(--idle-accent) 22%, var(--idle-edge));
+	border-radius: 2em;
+	background: color-mix(in srgb, var(--idle-accent) 8%, var(--idle-surface));
+	color: var(--idle-text-2);
+	font-size: 0.9em;
+	font-weight: 560;
+	box-shadow: none;
+}
+
+.wa-chat-idle__unread-dot {
+	width: 0.5em;
+	height: 0.5em;
+	border-radius: 50%;
+	background: var(--idle-accent);
+}
+
+@media (max-height: 560px) {
+	.wa-relay {
+		width: 27em;
+		margin-bottom: 1em;
+	}
+}
+
+@media (max-height: 420px) {
+	.wa-relay {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wa-relay-typing__dot {
+		animation: none !important;
+	}
+}
+
+/* A game is open: it takes the whole pane. */
+html .wa-chat-idle.is-playing:not(#wa-idle) {
+	align-items: stretch;
+	justify-content: stretch;
+	padding: 0;
+}

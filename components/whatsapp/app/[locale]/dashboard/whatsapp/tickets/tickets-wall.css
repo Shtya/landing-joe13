@@ -1,0 +1,1764 @@
+/*
+ * Wall view of the daily tickets: pastel sticky notes pinned to a cork board in a light wooden
+ * frame. Each note's colour, pin, icon and faint illustration come from what the ticket is about
+ * (wall-art.jsx). Calm by default; motion only answers an action (a new note swings in, a done
+ * note settles, a removed note falls, a reorder slides).
+ */
+
+.tw-frame,
+.tw-float {
+	--tw-wood-a: #ecc995;
+	--tw-wood-b: #d6a467;
+	--tw-wood-c: #e6bb82;
+	--tw-cork: #c89a63;
+	--tw-ink: #25211d;
+	--tw-ink-2: rgba(37, 33, 29, 0.6);
+	--tw-chip: rgba(255, 255, 255, 0.82);
+	--tw-hand: 'Kalam', 'Aref Ruqaa', 'Segoe Print', 'Comic Sans MS', cursive;
+	--tw-radius: 18px;
+	--tw-fold: 36px;
+	--tw-gold: #c9a24f;
+	--tw-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+	/* paper tones: top, bottom, accent (icons, progress), illustration, folded back */
+	--tw-green-a: #ebf7e4;
+	--tw-green-b: #d5eecb;
+	--tw-green-ink: #2f8a4c;
+	--tw-green-art: #8fc97c;
+	--tw-green-back: #f3faef;
+	--tw-yellow-a: #fff7dc;
+	--tw-yellow-b: #fdebb6;
+	--tw-yellow-ink: #e08a1c;
+	--tw-yellow-art: #f0c56a;
+	--tw-yellow-back: #fffbec;
+	--tw-pink-a: #ffe9f0;
+	--tw-pink-b: #fcd4e1;
+	--tw-pink-ink: #d23a77;
+	--tw-pink-art: #f2a1bf;
+	--tw-pink-back: #fff4f8;
+	--tw-blue-a: #e9f1ff;
+	--tw-blue-b: #d4e4fc;
+	--tw-blue-ink: #2f68d8;
+	--tw-blue-art: #95b8ef;
+	--tw-blue-back: #f4f8ff;
+	--tw-lavender-a: #efe9fc;
+	--tw-lavender-b: #ded4f7;
+	--tw-lavender-ink: #6a47c6;
+	--tw-lavender-art: #b6a3ea;
+	--tw-lavender-back: #f7f3fe;
+}
+
+html.dark .tw-frame,
+html.dark .tw-float,
+html[data-theme-mode='dark'] .tw-frame,
+html[data-theme-mode='dark'] .tw-float {
+	--tw-wood-a: #7a5c39;
+	--tw-wood-b: #5c4329;
+	--tw-wood-c: #6d5133;
+	--tw-cork: #6f5234;
+	--tw-chip: rgba(255, 255, 255, 0.7);
+	--tw-green-a: #d9ecd2;
+	--tw-green-b: #c4e2b8;
+	--tw-yellow-a: #f6e9c2;
+	--tw-yellow-b: #ecd99c;
+	--tw-pink-a: #f4d8e2;
+	--tw-pink-b: #e9c2d1;
+	--tw-blue-a: #d9e5f8;
+	--tw-blue-b: #c4d6f2;
+	--tw-lavender-a: #e1d9f5;
+	--tw-lavender-b: #cfc3ee;
+}
+
+/* the title's face comes from its language (.tkx-lang-ar / .tkx-lang-en in tickets-ui.css) */
+
+/* ─── frame and cork ─── */
+.tw-frame {
+	display: flex;
+	min-height: 0;
+	flex-direction: column;
+	padding: 11px;
+	border-radius: 24px;
+	background: linear-gradient(150deg, var(--tw-wood-a) 0%, var(--tw-wood-b) 48%, var(--tw-wood-c) 100%);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.55),
+		inset 0 -1px 0 rgba(90, 55, 20, 0.18),
+		0 2px 6px rgba(90, 55, 20, 0.1),
+		0 22px 44px -26px rgba(90, 55, 20, 0.45);
+	animation: tw-board-in 0.4s var(--tw-ease);
+}
+
+.tw-board {
+	position: relative;
+	display: flex;
+	min-height: 0;
+	flex: 1 1 auto;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 15px;
+	background-color: var(--tw-cork);
+	/* cork: fine grain + a few lighter and darker flecks, all very low contrast */
+	background-image:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.19 0 0 0 0 0.07 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E"),
+		radial-gradient(circle at 20% 30%, rgba(255, 236, 200, 0.22) 0 1px, transparent 1.5px),
+		radial-gradient(circle at 70% 60%, rgba(80, 45, 15, 0.22) 0 1px, transparent 1.6px),
+		radial-gradient(120% 90% at 30% 0%, rgba(255, 230, 190, 0.22), transparent 60%);
+	background-size: 180px 180px, 23px 23px, 31px 31px, 100% 100%;
+	box-shadow:
+		inset 0 2px 6px rgba(70, 40, 10, 0.32),
+		inset 0 0 0 1px rgba(80, 45, 15, 0.22);
+}
+
+.tw-wall {
+	container-type: inline-size;
+	min-height: 0;
+	flex: 1 1 auto;
+	padding: 34px 28px 30px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(90, 55, 20, 0.35) transparent;
+}
+
+.tw-grid {
+	display: grid;
+	gap: 34px 20px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	/* as many cards per row as fit: 4–5 on a wide board (5 from ~1.1k px) */
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+}
+
+/* ─── a note ─── */
+.tw-note {
+	position: relative;
+	min-width: 0;
+	/* the title scales with the card width (cqi) */
+	container-type: inline-size;
+	outline: none;
+	/* soft, layered: a contact shadow and a wide diffuse one */
+	filter:
+		drop-shadow(0 1px 1px rgba(60, 35, 10, 0.12))
+		drop-shadow(0 10px 14px rgba(60, 35, 10, 0.12));
+	/* only transform animates (cheap, smooth); the shadow stays put */
+	transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+	will-change: transform;
+}
+
+.tw-note:hover,
+.tw-note:focus-within,
+.tw-note.is-peeking {
+	z-index: 3;
+}
+
+.tw-note.is-peeking {
+	z-index: 6;
+}
+
+.tw-note:not(.tw-note--add):hover {
+	transform: translateY(-2px);
+}
+
+.tw-frame.can-drag .tw-note:not(.tw-note--add) .tw-paper {
+	cursor: grab;
+}
+
+.tw-note--add {
+	filter: none;
+}
+
+/*
+ * Curled corner. The paper is cut along the crease (clip-path on .tw-paper); .tw-curl draws the
+ * piece turned up over the note, its free edge curving back, with a soft shadow under it.
+ */
+.tw-curl {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	z-index: 2;
+	width: var(--tw-fold);
+	height: var(--tw-fold);
+	overflow: visible;
+	filter: drop-shadow(-2px -2px 2.5px rgba(60, 35, 10, 0.22));
+	pointer-events: none;
+}
+
+.tw-curl__crease {
+	fill: none;
+	stroke: rgba(90, 68, 38, 0.18);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+
+.tw-note.is-dragging .tw-curl,
+.tw-note.is-leaving .tw-curl {
+	opacity: 0;
+}
+
+.tw-tone-green { --tw-back: var(--tw-green-back); --tw-flap: var(--tw-green-b); --tw-accent: var(--tw-green-ink); }
+.tw-tone-yellow { --tw-back: var(--tw-yellow-back); --tw-flap: var(--tw-yellow-b); --tw-accent: var(--tw-yellow-ink); }
+.tw-tone-pink { --tw-back: var(--tw-pink-back); --tw-flap: var(--tw-pink-b); --tw-accent: var(--tw-pink-ink); }
+.tw-tone-blue { --tw-back: var(--tw-blue-back); --tw-flap: var(--tw-blue-b); --tw-accent: var(--tw-blue-ink); }
+.tw-tone-lavender { --tw-back: var(--tw-lavender-back); --tw-flap: var(--tw-lavender-b); --tw-accent: var(--tw-lavender-ink); }
+
+.tw-slot {
+	position: absolute;
+	top: 12px;
+	left: 50%;
+	z-index: 1;
+	width: 18px;
+	height: 4px;
+	border-radius: 999px;
+	background: rgba(60, 35, 10, 0.12);
+	box-shadow: inset 0 1px 1px rgba(60, 35, 10, 0.15);
+	transform: translateX(-50%);
+}
+
+.tw-pin {
+	position: absolute;
+	top: -15px;
+	left: 50%;
+	z-index: 4;
+	transform: translateX(-50%);
+	pointer-events: none;
+	transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tw-pin .tkx-pushpin {
+	display: block;
+	filter: drop-shadow(1px 2px 1.5px rgba(40, 20, 5, 0.35));
+}
+
+.tw-note:hover .tw-pin {
+	transform: translateX(-50%);
+}
+
+.tw-paper {
+	--tw-a: var(--tw-yellow-a);
+	--tw-b: var(--tw-yellow-b);
+	--tw-accent: var(--tw-yellow-ink);
+	--tw-art: var(--tw-yellow-art);
+	position: relative;
+	display: flex;
+	min-width: 0;
+	/* no fixed min-height: with aspect-ratio it would force a 310px minimum width */
+	aspect-ratio: 1.32 / 1;
+	flex-direction: column;
+	padding: 12px 14px 12px;
+	overflow: hidden;
+	border-radius: 14px;
+	color: var(--tw-ink);
+	/* one quiet tone: the paper colour, barely deeper toward the bottom */
+	background: linear-gradient(180deg, color-mix(in srgb, var(--tw-a) 70%, #fff) 0%, var(--tw-a) 55%, color-mix(in srgb, var(--tw-a) 60%, var(--tw-b)) 100%);
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+		inset 0 -1px 0 rgba(60, 35, 10, 0.05);
+}
+
+/* a whisper of paper grain */
+.tw-paper:not(.tw-paper--add)::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+	opacity: 0.07;
+	pointer-events: none;
+}
+
+.tw-paper.is-green { --tw-a: var(--tw-green-a); --tw-b: var(--tw-green-b); --tw-accent: var(--tw-green-ink); --tw-art: var(--tw-green-art); }
+.tw-paper.is-pink { --tw-a: var(--tw-pink-a); --tw-b: var(--tw-pink-b); --tw-accent: var(--tw-pink-ink); --tw-art: var(--tw-pink-art); }
+.tw-paper.is-blue { --tw-a: var(--tw-blue-a); --tw-b: var(--tw-blue-b); --tw-accent: var(--tw-blue-ink); --tw-art: var(--tw-blue-art); }
+.tw-paper.is-lavender { --tw-a: var(--tw-lavender-a); --tw-b: var(--tw-lavender-b); --tw-accent: var(--tw-lavender-ink); --tw-art: var(--tw-lavender-art); }
+
+.tw-note:focus-visible {
+	outline: none;
+}
+
+.tw-note:focus-visible .tw-paper {
+	box-shadow: inset 0 0 0 2px var(--tw-accent);
+}
+
+/* ─── faint illustration along the bottom ─── */
+.tw-art-layer {
+	position: absolute;
+	inset: auto 0 0 0;
+	z-index: 0;
+	height: 52%;
+	color: var(--tw-art);
+	pointer-events: none;
+}
+
+.tw-hill {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 58%;
+}
+
+.tw-hill.is-back {
+	height: 70%;
+	opacity: 0.12;
+}
+
+.tw-hill.is-front > path:first-child {
+	opacity: 0.22;
+}
+
+.tw-hill__line {
+	fill: none;
+	stroke: var(--tw-gold);
+	stroke-width: 1.2;
+	opacity: 0.55;
+}
+
+.tw-art-mirror {
+	position: absolute;
+	inset: 0;
+	transform: scaleX(-1) scale(0.78);
+	transform-origin: bottom center;
+	opacity: 0.8;
+}
+
+.tw-spark {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	color: var(--tw-gold);
+	opacity: 0.55;
+}
+
+.tw-spark.is-a {
+	bottom: 62%;
+	inset-inline-start: 18%;
+}
+
+.tw-spark.is-b {
+	bottom: 30%;
+	inset-inline-end: 22%;
+	width: 7px;
+	height: 7px;
+}
+
+.tw-leaf {
+	position: absolute;
+	width: 14px;
+	height: 8px;
+	color: var(--tw-art);
+	opacity: 0.55;
+}
+
+.tw-leaf.is-a {
+	bottom: 70%;
+	inset-inline-end: 12%;
+	transform: rotate(-28deg);
+}
+
+.tw-leaf.is-b {
+	bottom: 40%;
+	inset-inline-start: 34%;
+	transform: rotate(18deg);
+	width: 11px;
+	height: 6px;
+}
+
+.tw-art {
+	position: absolute;
+	bottom: 4px;
+	height: 50px;
+	opacity: 0.28;
+}
+
+.tw-art.is-start {
+	inset-inline-start: 6px;
+}
+
+.tw-art.is-end {
+	inset-inline-end: 34px;
+}
+
+.tw-art-layer.is-leaves .tw-art { height: 62px; bottom: 0; opacity: 0.3; }
+.tw-art-layer.is-mosque .tw-art { height: 64px; bottom: 0; opacity: 0.22; }
+.tw-art-layer.is-dumbbell .tw-art { height: 42px; bottom: 8px; opacity: 0.32; }
+.tw-art-layer.is-laptop .tw-art { height: 62px; bottom: 2px; opacity: 0.25; }
+.tw-art-layer.is-chart .tw-art { height: 44px; bottom: 10px; opacity: 0.3; }
+.tw-art-layer.is-docs .tw-art { height: 54px; bottom: 6px; opacity: 0.25; }
+.tw-art-layer.is-wave .tw-hill.is-front { height: 70%; }
+
+/* ─── top row: category icon (or Done), menu ─── */
+.tw-top {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	min-height: 42px;
+	align-items: center;
+	gap: 6px;
+}
+
+.tw-icon {
+	display: grid;
+	width: 32px;
+	height: 32px;
+	flex: none;
+	place-items: center;
+	border-radius: 999px;
+	color: var(--tw-accent);
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(60, 35, 10, 0.1), 0 4px 10px -4px rgba(60, 35, 10, 0.25);
+}
+
+.tw-icon svg {
+	width: 15px;
+	height: 15px;
+}
+
+.tw-done-chip {
+	display: inline-flex;
+	height: 30px;
+	align-items: center;
+	gap: 7px;
+	padding: 0 12px 0 5px;
+	border-radius: 999px;
+	color: var(--tw-ink);
+	background: var(--tw-chip);
+	box-shadow: 0 1px 2px rgba(60, 35, 10, 0.08);
+	font-size: 13.5px;
+	font-weight: 600;
+}
+
+[dir='rtl'] .tw-done-chip {
+	padding: 0 5px 0 12px;
+}
+
+.tw-done-chip__tick {
+	display: grid;
+	width: 21px;
+	height: 21px;
+	place-items: center;
+	border-radius: 999px;
+	color: #fff;
+	background: #2b3036;
+}
+
+.tw-pinned {
+	display: grid;
+	width: 24px;
+	height: 24px;
+	place-items: center;
+	border-radius: 999px;
+	color: #b7860b;
+	background: var(--tw-chip);
+}
+
+.tw-paper .tkx-status {
+	height: 24px;
+	padding: 0 9px;
+	border-radius: 999px;
+	color: var(--tw-accent);
+	background: var(--tw-chip);
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+.tw-no {
+	margin-inline-start: auto;
+	color: var(--tw-ink-2);
+	font-size: 12px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+
+.tw-note:hover .tw-no,
+.tw-note:focus-within .tw-no {
+	opacity: 1;
+}
+
+.tw-paper .tkx-menu {
+	flex: none;
+}
+
+.tw-paper .tkx-iconbtn--ticket {
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
+	color: var(--tw-ink-2);
+	background: transparent;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tw-paper .tkx-iconbtn--ticket:hover,
+.tw-paper .tkx-iconbtn--ticket.is-open {
+	color: var(--tw-ink);
+	background: var(--tw-chip);
+}
+
+.tw-paper .tkx-iconbtn--ticket:focus-visible {
+	outline: 2px solid var(--tw-accent);
+	outline-offset: 1px;
+}
+
+/* ─── title ─── */
+.tw-text {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	min-height: 0;
+	flex: 1;
+	place-items: center;
+	margin: 0 4px;
+	color: var(--tw-ink);
+	font-size: clamp(16px, 7.2cqi, 21px);
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.012em;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.tw-text:not(.tw-text--edit) span {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+
+.tw-text:not(.tw-text--edit) {
+	align-content: center;
+	gap: 2px;
+}
+
+.tw-brush {
+	justify-self: center;
+	width: min(78%, 220px);
+	height: 12px;
+	color: var(--tw-accent);
+	opacity: 0.32;
+	transform: rotate(-1.5deg);
+}
+
+.tw-note.is-done .tw-brush {
+	opacity: 0.15;
+}
+
+.tw-text mark {
+	padding: 0 6px;
+	border-radius: 8px;
+	color: inherit;
+	background: color-mix(in srgb, var(--tw-art) 70%, #fff);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+.wa-chat-idle .tw-text--edit.tw-text--edit {
+	width: 100%;
+	place-items: initial;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.7);
+	box-shadow: inset 0 0 0 1.5px var(--tw-accent);
+	color: var(--tw-ink);
+	outline: none;
+	resize: none;
+}
+
+/* ─── bottom row: progress, details, check ─── */
+.tw-bottom {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	min-height: 24px;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 6px;
+}
+
+/* "0/3": the checklist count; hover (or tap) opens the list */
+.tw-items-hint,
+.tw-notes-hint {
+	display: inline-flex;
+	height: 24px;
+	align-items: center;
+	gap: 5px;
+	padding: 0 9px;
+	border: 0;
+	border-radius: 999px;
+	color: var(--tw-ink-2);
+	background: rgba(255, 255, 255, 0.6);
+	box-shadow: inset 0 0 0 1px rgba(60, 35, 10, 0.06);
+	font-size: 11.5px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.tw-notes-hint {
+	width: 24px;
+	padding: 0;
+	justify-content: center;
+}
+
+.tw-items-hint {
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tw-items-hint:hover,
+.tw-items-hint.is-open {
+	color: var(--tw-ink);
+	background: #fff;
+	box-shadow: inset 0 0 0 1px rgba(60, 35, 10, 0.08), 0 2px 6px -2px rgba(60, 35, 10, 0.18);
+}
+
+.tw-items-hint.is-complete {
+	color: #1f7a45;
+}
+
+.tw-items-hint:focus-visible {
+	outline: 2px solid var(--tw-accent);
+	outline-offset: 2px;
+}
+
+/* ─── the checklist panel ───
+ * Wider than the card and centred under it, so items read on one line. Opens with a short spring;
+ * a tick pops the box and draws the check, then a line sweeps through the text. */
+.tw-items {
+	--twi-green: #1f8a4c;
+	--twi-green-soft: rgba(31, 138, 76, 0.12);
+	--twi-ink: #1d1a17;
+	--twi-ink-2: rgba(29, 26, 23, 0.55);
+	--twi-line: rgba(29, 26, 23, 0.08);
+	--twi-hover: rgba(29, 26, 23, 0.045);
+	--twi-bg: #fff;
+	position: absolute;
+	top: calc(100% - 6px);
+	left: 50%;
+	z-index: 8;
+	display: flex;
+	width: max(calc(100% - 12px), 272px);
+	max-height: 360px;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 18px;
+	color: var(--twi-ink);
+	background: var(--twi-bg);
+	box-shadow:
+		0 0 0 1px rgba(40, 25, 10, 0.06),
+		0 1px 2px rgba(40, 25, 10, 0.06),
+		0 12px 24px -10px rgba(40, 25, 10, 0.22),
+		0 30px 60px -24px rgba(40, 25, 10, 0.3);
+	translate: -50% 0;
+	transform-origin: 50% 0;
+	animation: twi-open 0.34s cubic-bezier(0.2, 1.25, 0.35, 1);
+	cursor: default;
+}
+
+.tw-items.is-up {
+	top: auto;
+	bottom: 40px;
+	transform-origin: 50% 100%;
+}
+
+@keyframes twi-open {
+	from {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.94);
+		filter: blur(3px);
+	}
+}
+
+.tw-items.is-up {
+	animation-name: twi-open-up;
+}
+
+@keyframes twi-open-up {
+	from {
+		opacity: 0;
+		transform: translateY(8px) scale(0.94);
+		filter: blur(3px);
+	}
+}
+
+/* head: ring · title + what's left · count · open */
+.tw-items__head {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 12px 11px 12px;
+	border-bottom: 1px solid var(--twi-line);
+	background: linear-gradient(180deg, rgba(31, 138, 76, 0.04), transparent);
+}
+
+.tw-items__ring {
+	position: relative;
+	display: grid;
+	width: 34px;
+	height: 34px;
+	flex: none;
+	place-items: center;
+}
+
+.tw-items__ring svg {
+	position: absolute;
+	inset: 0;
+	transform: rotate(-90deg);
+}
+
+[dir='rtl'] .tw-items__ring svg {
+	transform: rotate(-90deg) scaleY(-1);
+}
+
+.tw-items__ring-track {
+	fill: none;
+	stroke: var(--twi-line);
+}
+
+.tw-items__ring-fill {
+	fill: none;
+	stroke: var(--twi-green);
+	stroke-linecap: round;
+	transition: stroke-dashoffset 0.55s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.tw-items__ring-n {
+	font-size: 13px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	animation: twi-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.tw-items__ring-check {
+	color: var(--twi-green);
+	animation: twi-pop 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.tw-items__titles {
+	display: grid;
+	min-width: 0;
+	flex: 1;
+	line-height: 1.2;
+}
+
+.tw-items__titles b {
+	font-size: 13.5px;
+	font-weight: 700;
+}
+
+.tw-items__titles small {
+	overflow: hidden;
+	color: var(--twi-ink-2);
+	font-size: 11.5px;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	animation: twi-rise 0.28s ease-out;
+}
+
+.tw-items.is-complete .tw-items__titles small {
+	color: var(--twi-green);
+	font-weight: 700;
+}
+
+.tw-items__total {
+	padding: 3px 8px;
+	border-radius: 999px;
+	color: var(--twi-ink-2);
+	background: var(--twi-hover);
+	font-size: 11px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.tw-items.is-complete .tw-items__total {
+	color: var(--twi-green);
+	background: var(--twi-green-soft);
+}
+
+.tw-items__open {
+	display: grid;
+	width: 26px;
+	height: 26px;
+	flex: none;
+	place-items: center;
+	border: 0;
+	border-radius: 8px;
+	color: var(--twi-ink-2);
+	background: transparent;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tw-items__open:hover {
+	color: var(--twi-ink);
+	background: var(--twi-hover);
+}
+
+/* confetti from the ring when the last item is ticked */
+.tw-items__burst {
+	position: absolute;
+	top: 29px;
+	inset-inline-start: 29px;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+
+.tw-items__burst i {
+	position: absolute;
+	width: 5px;
+	height: 8px;
+	border-radius: 2px;
+	background: hsl(calc(var(--i) * 47deg) 80% 58%);
+	transform: rotate(calc(var(--i) * 25.7deg)) translateY(0);
+	animation: twi-confetti 0.75s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes twi-confetti {
+	0% {
+		opacity: 1;
+		transform: rotate(calc(var(--i) * 25.7deg)) translateY(0) scale(0.4);
+	}
+	70% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: rotate(calc(var(--i) * 25.7deg)) translateY(-46px) rotate(140deg) scale(1);
+	}
+}
+
+/* list */
+.tw-items__list {
+	min-height: 0;
+	margin: 0;
+	padding: 6px;
+	overflow-y: auto;
+	list-style: none;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+.tw-item-row {
+	position: relative;
+	display: flex;
+	max-height: 140px;
+	align-items: stretch;
+	border-radius: 11px;
+	animation: twi-row-in 0.34s cubic-bezier(0.2, 1, 0.3, 1) both;
+	animation-delay: calc(var(--i) * 32ms + 40ms);
+	transition: max-height 0.22s ease, opacity 0.18s ease, transform 0.22s ease;
+}
+
+.tw-item-row:hover {
+	background: var(--twi-hover);
+}
+
+.tw-item-row.is-fresh {
+	animation: twi-row-in 0.34s cubic-bezier(0.2, 1, 0.3, 1) both, twi-flash 1s ease-out;
+}
+
+.tw-item-row.is-leaving {
+	max-height: 0;
+	overflow: hidden;
+	opacity: 0;
+	transform: translateX(-12px);
+	pointer-events: none;
+}
+
+[dir='rtl'] .tw-item-row.is-leaving {
+	transform: translateX(12px);
+}
+
+@keyframes twi-row-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@keyframes twi-flash {
+	0% {
+		background: var(--twi-green-soft);
+	}
+}
+
+.tw-item {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	align-items: flex-start;
+	gap: 11px;
+	padding: 8px 4px 8px 9px;
+	border: 0;
+	border-radius: inherit;
+	color: inherit;
+	background: transparent;
+	text-align: start;
+	cursor: pointer;
+}
+
+[dir='rtl'] .tw-item {
+	padding: 8px 9px 8px 4px;
+}
+
+.tw-item:focus-visible {
+	outline: 2px solid var(--twi-green);
+	outline-offset: -2px;
+}
+
+/* the box: pops and fills, then the tick draws itself */
+.tw-item__box {
+	position: relative;
+	display: grid;
+	width: 19px;
+	height: 19px;
+	flex: none;
+	margin-top: 1px;
+	place-items: center;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: inset 0 0 0 1.75px rgba(29, 26, 23, 0.22);
+	transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.tw-item:hover .tw-item__box {
+	box-shadow: inset 0 0 0 1.75px var(--twi-green);
+}
+
+.tw-item:active .tw-item__box {
+	transform: scale(0.86);
+}
+
+.tw-item__box svg {
+	width: 13px;
+	height: 13px;
+}
+
+.tw-item__box path {
+	fill: none;
+	stroke: #fff;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-dasharray: 16;
+	stroke-dashoffset: 16;
+	transition: stroke-dashoffset 0.26s ease 0.08s;
+}
+
+.tw-item.is-done .tw-item__box {
+	background: var(--twi-green);
+	box-shadow: 0 2px 6px -1px rgba(31, 138, 76, 0.5);
+	animation: twi-pop 0.34s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.tw-item.is-done .tw-item__box path {
+	stroke-dashoffset: 0;
+}
+
+/* ripple behind a fresh tick */
+.tw-item.is-done .tw-item__box::after {
+	content: '';
+	position: absolute;
+	inset: -2px;
+	border-radius: 8px;
+	box-shadow: 0 0 0 0 rgba(31, 138, 76, 0.45);
+	animation: twi-ripple 0.5s ease-out;
+	pointer-events: none;
+}
+
+@keyframes twi-ripple {
+	to {
+		box-shadow: 0 0 0 9px rgba(31, 138, 76, 0);
+	}
+}
+
+/* text: the page's reading side, whatever the item's own language */
+.tw-item__text {
+	min-width: 0;
+	flex: 1;
+	padding-top: 1px;
+	font-size: 13.5px;
+	font-weight: 500;
+	line-height: 1.42;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+
+[dir='rtl'] .tw-item__text {
+	text-align: right;
+}
+
+/* strike line sweeps through in the text's own direction */
+.tw-item__label {
+	background-image: linear-gradient(currentColor, currentColor);
+	background-position: 0 58%;
+	background-repeat: no-repeat;
+	background-size: 0% 1.5px;
+	transition: background-size 0.32s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s ease;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+.tw-item__text[dir='rtl'] .tw-item__label,
+.tw-item__text.tkx-lang-ar .tw-item__label {
+	background-position: 100% 58%;
+}
+
+.tw-item.is-done .tw-item__label {
+	color: var(--twi-ink-2);
+	background-size: 100% 1.5px;
+}
+
+/* delete: shows on hover / focus */
+.tw-item__del {
+	display: grid;
+	width: 26px;
+	flex: none;
+	place-items: center;
+	margin: 4px;
+	border: 0;
+	border-radius: 8px;
+	color: var(--twi-ink-2);
+	background: transparent;
+	opacity: 0;
+	transform: scale(0.8);
+	cursor: pointer;
+	transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.tw-item-row:hover .tw-item__del,
+.tw-item__del:focus-visible {
+	opacity: 1;
+	transform: none;
+}
+
+.tw-item__del:hover {
+	color: #c2410c;
+	background: rgba(194, 65, 12, 0.1);
+}
+
+@media (hover: none) {
+	.tw-item__del {
+		opacity: 0.6;
+		transform: none;
+	}
+}
+
+/* add */
+.tw-items__add {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 8px 8px;
+	padding: 0 6px 0 11px;
+	border-radius: 11px;
+	color: var(--twi-ink-2);
+	background: var(--twi-hover);
+	box-shadow: inset 0 0 0 1px transparent;
+	cursor: text;
+	transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+[dir='rtl'] .tw-items__add {
+	padding: 0 11px 0 6px;
+}
+
+.tw-items__add:focus-within {
+	color: var(--twi-green);
+	background: #fff;
+	box-shadow: inset 0 0 0 1.5px var(--twi-green), 0 0 0 4px var(--twi-green-soft);
+}
+
+.tw-items__add input {
+	min-width: 0;
+	height: 36px;
+	flex: 1;
+	padding: 0;
+	border: 0;
+	color: var(--twi-ink);
+	background: transparent;
+	font-size: 13px;
+	outline: none;
+}
+
+.tw-items__add input::placeholder {
+	color: var(--twi-ink-2);
+}
+
+.tw-items__add-go {
+	display: grid;
+	width: 26px;
+	height: 26px;
+	flex: none;
+	place-items: center;
+	border: 0;
+	border-radius: 8px;
+	color: #fff;
+	background: var(--twi-green);
+	cursor: pointer;
+	animation: twi-pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* all done: finish the ticket from here */
+.tw-items__finish {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	margin: 0 8px 8px;
+	padding: 10px;
+	border: 0;
+	border-radius: 11px;
+	color: #fff;
+	background: linear-gradient(180deg, #24a058, #1d8448);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 14px -6px rgba(31, 138, 76, 0.7);
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+	animation: twi-rise 0.36s cubic-bezier(0.2, 1.3, 0.35, 1);
+	transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.tw-items__finish:hover {
+	filter: brightness(1.06);
+}
+
+.tw-items__finish:active {
+	transform: scale(0.97);
+}
+
+@keyframes twi-pop {
+	0% {
+		transform: scale(0.5);
+	}
+	60% {
+		transform: scale(1.15);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes twi-rise {
+	from {
+		opacity: 0;
+		transform: translateY(5px);
+	}
+}
+
+/* dark */
+html.dark .tw-items,
+html[data-theme-mode='dark'] .tw-items {
+	--twi-ink: #f1ede8;
+	--twi-ink-2: rgba(241, 237, 232, 0.55);
+	--twi-line: rgba(255, 255, 255, 0.09);
+	--twi-hover: rgba(255, 255, 255, 0.06);
+	--twi-bg: #221f1c;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+}
+
+html.dark .tw-item__box,
+html[data-theme-mode='dark'] .tw-item__box {
+	background: transparent;
+	box-shadow: inset 0 0 0 1.75px rgba(255, 255, 255, 0.28);
+}
+
+html.dark .tw-items__add:focus-within,
+html[data-theme-mode='dark'] .tw-items__add:focus-within {
+	background: rgba(255, 255, 255, 0.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tw-items,
+	.tw-item-row,
+	.tw-item__box,
+	.tw-item__box::after,
+	.tw-items__ring-n,
+	.tw-items__ring-check,
+	.tw-items__titles small,
+	.tw-items__finish,
+	.tw-items__add-go,
+	.tw-items__burst {
+		animation: none !important;
+	}
+
+	.tw-items__burst {
+		display: none;
+	}
+}
+
+.tw-progress {
+	display: block;
+	width: min(92px, 42%);
+	height: 5px;
+	margin-inline-start: auto;
+	overflow: hidden;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.75);
+}
+
+.tw-progress > span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--tw-accent);
+	transition: width 0.45s var(--tw-ease);
+}
+
+.tw-paper .tkx-details {
+	display: inline-flex;
+	gap: 8px;
+	margin-inline-end: auto;
+	color: var(--tw-ink-2);
+	font-size: 12px;
+}
+
+.tw-paper .tkx-details > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+}
+
+.tw-check {
+	position: relative;
+	z-index: 3;
+	display: grid;
+	width: 30px;
+	height: 30px;
+	flex: none;
+	place-items: center;
+	border: 0;
+	border-radius: 999px;
+	color: var(--tw-ink-2);
+	background: rgba(255, 255, 255, 0.7);
+	box-shadow: inset 0 0 0 1px rgba(60, 35, 10, 0.12);
+	cursor: pointer;
+	transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.tw-check:hover {
+	color: var(--tw-accent);
+	background: #fff;
+}
+
+.tw-check:active {
+	transform: scale(0.92);
+}
+
+.tw-note.is-dragging .tw-check,
+.tw-note.is-leaving .tw-check {
+	opacity: 0 !important;
+}
+
+.tw-check:focus-visible {
+	outline: 2px solid var(--tw-accent);
+	outline-offset: 2px;
+}
+
+.tw-note.is-editing .tw-check {
+	visibility: hidden;
+}
+
+/* steps: a segmented ring, one arc per step, with the count in the middle */
+.tw-check.has-steps {
+	width: 42px;
+	height: 42px;
+	padding: 2px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(60, 35, 10, 0.12), 0 6px 14px -6px rgba(60, 35, 10, 0.35);
+}
+
+.tw-check.has-steps:hover {
+	transform: translateY(-1px);
+}
+
+.tw-ring {
+	position: relative;
+	display: grid;
+	place-items: center;
+}
+
+.tw-ring svg {
+	position: absolute;
+	inset: 0;
+	transform: rotate(-90deg);
+	overflow: visible;
+}
+
+.tw-ring__track {
+	fill: none;
+	stroke: color-mix(in srgb, var(--tw-accent) 16%, transparent);
+	stroke-linecap: round;
+}
+
+.tw-ring__fill {
+	fill: none;
+	stroke: var(--tw-accent);
+	stroke-linecap: round;
+	filter: drop-shadow(0 0 2px color-mix(in srgb, var(--tw-accent) 35%, transparent));
+	transition: stroke-dasharray 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tw-ring__n {
+	position: relative;
+	display: inline-flex;
+	/* "2/4" reads left to right in Arabic too */
+	direction: ltr;
+	align-items: baseline;
+	color: var(--tw-ink);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	animation: tw-ring-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.tw-ring__n b {
+	font-size: 13px;
+	font-weight: 800;
+}
+
+.tw-ring__n small {
+	font-size: 9.5px;
+	font-weight: 600;
+	color: var(--tw-ink-2);
+}
+
+@keyframes tw-ring-pop {
+	from {
+		transform: scale(0.6);
+		opacity: 0.4;
+	}
+}
+
+/* steps as a path across the note: done part glows, the rest is a dashed trail */
+.tw-steps {
+	position: relative;
+	z-index: 1;
+	display: block;
+	height: 34px;
+	margin: 4px 6px 2px;
+	pointer-events: none;
+}
+
+.tw-steps svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.tw-steps path {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.tw-steps__trail {
+	stroke: color-mix(in srgb, var(--tw-accent) 40%, transparent);
+	stroke-width: 1.5px;
+	stroke-dasharray: 4 5;
+}
+
+.tw-steps__glow {
+	stroke: color-mix(in srgb, var(--tw-accent) 18%, transparent);
+	stroke-width: 9px;
+}
+
+.tw-steps__done {
+	stroke: var(--tw-accent);
+	stroke-width: 3.5px;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 0;
+	animation: tw-path-draw 0.7s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+.tw-steps__dot {
+	position: absolute;
+	display: grid;
+	width: 14px;
+	height: 14px;
+	place-items: center;
+	border: 2px solid color-mix(in srgb, var(--tw-accent) 35%, #fff);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.85);
+	box-shadow: 0 1px 2px rgba(60, 35, 10, 0.12);
+	transform: translate(-50%, -50%);
+}
+
+.tw-steps__dot.is-done {
+	width: 20px;
+	height: 20px;
+	border: 2px solid #fff;
+	background: var(--tw-accent);
+	box-shadow: 0 1px 3px rgba(60, 35, 10, 0.25);
+	animation: tw-dot-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.tw-steps__dot.is-next {
+	border-color: var(--tw-accent);
+}
+
+.tw-steps__dot svg {
+	width: 12px;
+	height: 12px;
+}
+
+.tw-steps__dot path {
+	fill: none;
+	stroke: #fff;
+	stroke-width: 2.4px;
+}
+
+@keyframes tw-path-draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+
+@keyframes tw-dot-pop {
+	from {
+		transform: translate(-50%, -50%) scale(0.5);
+	}
+}
+
+/* scheduled (daily) notes: a clock that turns into a check when you reach for it */
+.tw-check.is-scheduled .tw-check__tick {
+	display: none;
+}
+
+.tw-check.is-scheduled:hover .tw-check__clock,
+.tw-check.is-scheduled:focus-visible .tw-check__clock {
+	display: none;
+}
+
+.tw-check.is-scheduled:hover .tw-check__tick,
+.tw-check.is-scheduled:focus-visible .tw-check__tick {
+	display: block;
+}
+
+.tw-check[aria-pressed='true'] {
+	color: #fff;
+	background: #2b3036;
+}
+
+/* ─── done ─── */
+.tw-note.is-done .tw-text {
+	color: color-mix(in srgb, var(--tw-ink) 72%, transparent);
+}
+
+.tw-note.is-done .tw-text span {
+	text-decoration: line-through;
+	text-decoration-thickness: 2px;
+	text-decoration-color: color-mix(in srgb, var(--tw-ink) 70%, transparent);
+}
+
+.tw-note.is-stamped.is-done .tw-done-chip {
+	animation: tw-chip-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ─── "pin a new task" ─── */
+.tw-paper--add {
+	display: grid;
+	width: 100%;
+	place-content: center;
+	justify-items: center;
+	gap: 14px;
+	border: 2px dashed rgba(255, 246, 232, 0.8);
+	border-radius: 10px;
+	color: rgba(58, 38, 18, 0.85);
+	background: rgba(255, 246, 232, 0.08);
+	clip-path: none;
+	cursor: pointer;
+	transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.tw-add__icon {
+	display: grid;
+	width: 58px;
+	height: 58px;
+	place-items: center;
+	border-radius: 999px;
+	color: #2b2a28;
+	background: #fffdf9;
+	box-shadow: 0 2px 4px rgba(60, 35, 10, 0.12), 0 10px 18px -8px rgba(60, 35, 10, 0.35);
+	transition: transform 0.2s var(--tw-ease);
+}
+
+.tw-add__icon svg {
+	width: 26px;
+	height: 26px;
+	stroke-width: 1.8;
+}
+
+.tw-add__label {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.tw-note--add:hover .tw-paper--add {
+	border-color: #fff;
+	background: rgba(255, 246, 232, 0.18);
+}
+
+.tw-note--add:hover .tw-add__icon {
+	transform: scale(1.06);
+}
+
+.tw-paper--add:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+}
+
+html.dark .tw-paper--add,
+html[data-theme-mode='dark'] .tw-paper--add {
+	color: rgba(255, 240, 220, 0.85);
+}
+
+/* ─── drag ─── */
+.tw-note.is-dragging .tw-paper {
+	opacity: 0.35;
+}
+
+.tw-note.is-dragging .tw-pin {
+	opacity: 0;
+}
+
+.tw-float {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 2000;
+	pointer-events: none;
+}
+
+.tw-float .tw-paper {
+	max-width: none;
+	transform: rotate(2.5deg) scale(1.04);
+	filter: drop-shadow(0 26px 22px rgba(40, 25, 10, 0.4));
+}
+
+.tw-float .tw-no,
+.tw-float .tw-check:not(.has-steps) {
+	opacity: 0;
+}
+
+/* ─── narrow boards ─── */
+@media (max-width: 900px) {
+	.tw-wall {
+		padding: 30px 18px 22px;
+	}
+
+	.tw-grid {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+		gap: 36px 18px;
+	}
+}
+
+@media (max-width: 520px) {
+	.tw-frame {
+		padding: 8px;
+		border-radius: 18px;
+	}
+
+	.tw-board {
+		border-radius: 12px;
+	}
+
+	.tw-wall {
+		padding: 26px 12px 18px;
+	}
+
+	.tw-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 34px;
+	}
+
+	.tw-paper {
+		padding: 13px 12px 10px;
+	}
+
+	.tw-text {
+		font-size: 22px;
+	}
+
+	.tw-icon {
+		width: 30px;
+		height: 30px;
+	}
+
+	.tw-check.has-steps {
+		width: 40px;
+		height: 40px;
+	}
+
+	.tw-art {
+		height: 38px !important;
+	}
+}
+
+/* a narrow board: cards take their content height instead of the landscape ratio */
+@container (max-width: 340px) {
+	.tw-paper {
+		min-height: 190px;
+		aspect-ratio: auto;
+		padding: 13px 12px 10px;
+	}
+
+	.tw-text {
+		font-size: 21px;
+	}
+}
+
+/* ─── motion ─── */
+.tw-note.is-new .tw-paper {
+	animation: tw-swing 0.9s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.tw-note.is-new .tw-pin {
+	animation: tw-pin-in 0.34s 0.26s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.tw-note.is-leaving .tw-paper {
+	animation: tw-fall 0.38s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+
+.tw-note.is-leaving .tw-pin {
+	animation: tw-pin-out 0.22s ease-in forwards;
+}
+
+@keyframes tw-board-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@keyframes tw-swing {
+	0% {
+		opacity: 0;
+		transform: translateY(-20px) rotate(-8deg);
+	}
+	40% {
+		opacity: 1;
+		transform: rotate(4deg);
+	}
+	70% {
+		transform: rotate(-1.5deg);
+	}
+	100% {
+		transform: none;
+	}
+}
+
+@keyframes tw-pin-in {
+	from {
+		opacity: 0;
+		transform: translate(-50%, -16px) scale(1.3);
+	}
+}
+
+@keyframes tw-fall {
+	to {
+		opacity: 0;
+		transform: translateY(70px) rotate(14deg);
+	}
+}
+
+@keyframes tw-pin-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes tw-chip-in {
+	from {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tw-frame,
+	.tw-note,
+	.tw-paper,
+	.tw-pin,
+	.tw-check,
+	.tw-done-chip,
+	.tw-add__icon,
+	.tw-ring__n,
+	.tw-steps__done,
+	.tw-steps__dot {
+		animation: none !important;
+		transition: none !important;
+	}
+
+	.tw-note:not(.tw-note--add):hover {
+		transform: none;
+	}
+}
+
+/* ─── completed notes: a green "Done" seal, faded art, done time ─── */
+.tw-note.is-done .tw-art-layer {
+	opacity: 0.45;
+	transition: opacity 0.4s ease;
+}
+
+.tw-note.is-done .tw-done-chip {
+	color: #fff;
+	background: #1f8a4c;
+	box-shadow: 0 1px 2px rgba(20, 70, 40, 0.18), 0 6px 14px -8px rgba(31, 138, 76, 0.8);
+}
+
+.tw-note.is-done .tw-done-chip__tick {
+	color: #1f8a4c;
+	background: #fff;
+}
+
+.tw-note.is-done .tw-check[aria-pressed='true'] {
+	background: #1f8a4c;
+}
+
+.tw-note.is-done .tw-text {
+	color: color-mix(in srgb, var(--tw-ink) 55%, transparent);
+}
+
+.tw-note.is-done .tw-text span {
+	text-decoration-thickness: 1.5px;
+	text-decoration-color: color-mix(in srgb, var(--tw-ink) 50%, transparent);
+}
+
+.tw-done-at {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-inline-start: auto;
+	color: var(--tw-ink-2);
+	font-size: 12px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+/* completed while "Hide completed" is on: shows its done state, then lifts off */
+.tw-note.is-closing .tw-paper,
+.tw-note.is-closing .tw-pin {
+	animation: tw-closing 0.35s ease-in 1.25s forwards;
+}
+
+@keyframes tw-closing {
+	to {
+		opacity: 0;
+		transform: translateY(-10px) scale(0.96);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tw-note.is-closing .tw-paper,
+	.tw-note.is-closing .tw-pin {
+		animation-duration: 0.01s !important;
+	}
+}

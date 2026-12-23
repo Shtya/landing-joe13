@@ -22,7 +22,6 @@ import Work from './sections/Work';
 import Studio from './sections/Studio';
 import Stack from './sections/Stack';
 import Voices from './sections/Voices';
-import Plans from './sections/Plans';
 import Contact from './sections/Contact';
 
 const SECTION_COMPONENTS = {
@@ -34,7 +33,6 @@ const SECTION_COMPONENTS = {
   studio: Studio,
   stack: Stack,
   voices: Voices,
-  plans: Plans,
   contact: Contact,
 };
 

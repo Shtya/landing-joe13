@@ -25,6 +25,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# WhatsApp: linked numbers, keys and media (lib/whatsapp)
+/storage/
+# yt-dlp program (npm run yt-dlp:install)
+/tools/
+
 # local env files
 .env*
 

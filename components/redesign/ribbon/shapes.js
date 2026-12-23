@@ -145,17 +145,4 @@ export const SHAPES = {
     twist: 0.9,
     points: [[0.1, -1.4, -3], ...helix({ cu: 0.46, r: 0.26, v0: -0.95, v1: 0.95, turns: 1.6, steps: 22, depth: 0.9, zBase: -1.6 }), [0.9, 1.4, -3.2]],
   },
-  // Plans — one long sweep rising behind the three plan cards
-  plans: {
-    width: 0.4,
-    twist: 1.8,
-    points: [
-      [-1.4, -1.0, -2.6],
-      [-0.7, -0.78, -1.8],
-      [0.0, -0.9, -1.6],
-      [0.6, -0.6, -1.8],
-      [1.0, -0.1, -2.2],
-      [1.4, 0.9, -3],
-    ],
-  },
 };

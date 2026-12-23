@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
 import Button from '../ui/Button';
+import Tiers from '../ui/Tiers';
 import SectionHead from '../ui/SectionHead';
 import Icon3D from '../Icon3D';
 import { gsap } from '../motion';
@@ -129,6 +130,7 @@ export default function Work({ copy, index, headingId, isArabic }) {
                       </a>
                     </h3>
                     <p className="j13-case__summary">{it.summary}</p>
+                    {it.pricing ? <Tiers pricing={it.pricing} name={it.name} /> : null}
                     <div className="j13-case__foot">
                       <ul className="j13-chips" aria-label={w.stack}>
                         {it.stack.map((t) => (

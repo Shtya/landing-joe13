@@ -1,0 +1,261 @@
+/* JOE13's own parts of the WhatsApp page. whatsapp.css is generated; edit here instead.
+   Colours are the dashboard's (app/[locale]/dashboard/dashboard.css). Blue: things you can press or
+   that are chosen. Green, amber, red: only the state of a connection. */
+.joe13-wa {
+  --j13-page: #f2f5fa;
+  --j13-card: #fff;
+  --j13-line: #e1e7f1;
+  --j13-edge: #c5cfe1;
+  --j13-hover: rgba(24, 58, 130, 0.05);
+  --j13-ink: #101b36;
+  --j13-ink-2: #48567a;
+  --j13-blue: #1f5be6;
+  --j13-blue-hover: #174bc4;
+  --j13-blue-ink: #1b51cf;
+  --j13-soft: rgba(31, 91, 230, 0.09);
+  --j13-good: var(--j13-blue-ink);
+  --j13-warn: #a86a00;
+  --j13-bad: #c93434;
+}
+html.dark .joe13-wa {
+  --j13-page: #0b1120;
+  --j13-card: #121a2d;
+  --j13-line: rgba(150, 175, 230, 0.13);
+  --j13-edge: rgba(150, 175, 230, 0.24);
+  --j13-hover: rgba(150, 175, 230, 0.07);
+  --j13-ink: #eef2fd;
+  --j13-ink-2: #aebad6;
+  --j13-blue: #2a66f0;
+  --j13-blue-hover: #3f79fb;
+  --j13-blue-ink: #8fb5ff;
+  --j13-soft: rgba(74, 128, 255, 0.15);
+  --j13-good: var(--j13-blue-ink);
+  --j13-warn: #f2bd57;
+  --j13-bad: #ff8080;
+}
+
+/* ---------------------------------------------------------------- buttons */
+.joe13-wa .j13-theme {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; flex: none;
+  font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--j13-ink); cursor: pointer;
+  background: var(--j13-card); border: 1px solid var(--j13-line); border-radius: 999px;
+}
+.joe13-wa .j13-theme:hover { background: var(--j13-soft); }
+.joe13-wa .j13-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 42px; padding: 0 18px;
+  font-size: 14.5px; font-weight: 600; white-space: nowrap; color: var(--j13-ink); cursor: pointer;
+  background: transparent; border: 1px solid var(--j13-edge); border-radius: 10px;
+}
+.joe13-wa .j13-btn:hover { background: var(--j13-hover); }
+.joe13-wa .j13-btn.is-main { color: #fff; background: var(--j13-blue); border-color: transparent; }
+.joe13-wa .j13-btn.is-main:hover { background: var(--j13-blue-hover); }
+.joe13-wa .j13-btn.is-danger { color: var(--j13-bad); }
+.joe13-wa .j13-btn:disabled { opacity: 0.5; cursor: default; }
+.joe13-wa :is(.j13-theme, .j13-btn, .j13-phone, .j13-link__other, .j13-rows button, .j13-number h2 button):focus-visible {
+  outline: 2px solid var(--j13-blue-ink); outline-offset: 2px;
+}
+
+/* The rail used to give the chats and groups their start margin. */
+@media (min-width: 769px) {
+  html body .wa-web-desktop[data-wa-tab='chats']:not(#wa-st):not(#wa-st2):not(#j13) .wa-chat-card { padding-inline: var(--st-gap) !important; }
+  html body .wa-web-desktop[data-wa-tab='groups']:not(#wa-op):not(#wa-op2):not(#j13) .wa-grp { padding: 10px !important; }
+}
+
+/* whatsapp.css sets display with !important and ids, so hidden alone does not hide the chats. */
+html body .joe13-wa .wa-web-main[hidden]:not(#j13-a):not(#j13-b):not(#j13-c):not(#j13-d) { display: none !important; }
+
+.joe13-wa .j13-opening {
+  flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
+  font-size: 15px; font-weight: 500; color: var(--j13-ink-2); background: var(--j13-page);
+}
+
+/* ------------------------------------------------------ link with a QR code */
+.joe13-wa .j13-link {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; width: 100%; display: grid; overflow-y: auto;
+  padding: 72px clamp(18px, 5vw, 72px) 40px; color: var(--j13-ink); background: var(--j13-page);
+}
+.joe13-wa .j13-link__tools { position: absolute; top: 16px; inset-inline-end: 16px; }
+.joe13-wa .j13-link__body { margin: auto; display: grid; grid-template-columns: auto minmax(0, 380px); gap: 40px clamp(36px, 6vw, 88px); align-items: center; }
+.joe13-wa .j13-link__code {
+  display: grid; place-items: center; width: min(58dvh, 440px, 42vw); min-width: 280px; aspect-ratio: 1; padding: 22px;
+  color: var(--j13-ink); background: var(--j13-card); border: 1px solid var(--j13-line); border-radius: 16px;
+}
+/* A QR code needs a white border to scan, in dark mode too. */
+.joe13-wa .j13-link__code:has(img) { background: #fff; }
+.joe13-wa .j13-link__code img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.joe13-wa .j13-link__code p { display: grid; justify-items: center; gap: 16px; font-size: 16px; font-weight: 500; text-align: center; }
+.joe13-wa .j13-link h1 { margin: 0 0 24px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.joe13-wa .j13-link__how ol { margin: 0; padding: 0; display: grid; gap: 18px; list-style: none; counter-reset: step; }
+.joe13-wa .j13-link__how li { display: flex; gap: 14px; font-size: 17px; line-height: 1.6; counter-increment: step; }
+.joe13-wa .j13-link__how li::before {
+  content: counter(step); flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  font-size: 14px; font-weight: 700; color: var(--j13-blue-ink); background: var(--j13-soft); border-radius: 50%;
+}
+.joe13-wa .j13-link__other {
+  display: inline-flex; align-items: center; gap: 9px; margin-top: 24px; min-height: 40px; padding: 0;
+  font-size: 15px; font-weight: 600; color: var(--j13-blue-ink); cursor: pointer; background: none; border: 0;
+}
+.joe13-wa .j13-link__other:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ----------------------------------------------- Profile and Linked numbers */
+html body .wa-web-desktop:is([data-wa-tab='profile'], [data-wa-tab='accounts']):not(#wa-op):not(#wa-op2):not(#j13) :is(.wa-web-workspace, .wa-web-main) { background: var(--j13-page) !important; }
+.joe13-wa .j13-page { width: 100%; max-width: 960px; margin: 0 auto; padding: 8px 24px 48px; display: grid; gap: 16px; color: var(--j13-ink); font-size: 15px; }
+.joe13-wa .j13-page__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; color: var(--j13-ink-2); }
+.joe13-wa .j13-card { min-width: 0; background: var(--j13-card); border: 1px solid var(--j13-line); border-radius: 16px; }
+.joe13-wa .j13-face {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 50%;
+  font-size: 19px; font-weight: 700; color: var(--j13-blue-ink); background: var(--j13-soft);
+}
+.joe13-wa .j13-face.is-large { width: 92px; height: 92px; font-size: 36px; }
+.joe13-wa .j13-face img { width: 100%; height: 100%; object-fit: cover; }
+.joe13-wa .j13-phone {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0; font-size: 15px; color: var(--j13-ink-2);
+  font-variant-numeric: tabular-nums; cursor: pointer; background: none; border: 0; border-radius: 4px;
+}
+.joe13-wa .j13-phone:hover { color: var(--j13-blue-ink); }
+.joe13-wa .j13-status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--j13-ink-2); }
+.joe13-wa .j13-status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.joe13-wa .j13-status.is-on { color: var(--j13-good); }
+.joe13-wa .j13-status.is-wait { color: var(--j13-warn); }
+.joe13-wa .j13-status.is-bad { color: var(--j13-bad); }
+
+.joe13-wa .j13-facts { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 18px 24px; }
+.joe13-wa .j13-facts dt { font-size: 13.5px; color: var(--j13-ink-2); }
+.joe13-wa .j13-facts dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+
+.joe13-wa .j13-who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 28px; }
+.joe13-wa .j13-who__id { display: grid; justify-items: start; gap: 4px; }
+.joe13-wa .j13-who h1 { margin: 0; max-width: 100%; font-size: 28px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.joe13-wa .j13-who .j13-facts { padding-top: 22px; border-top: 1px solid var(--j13-line); }
+
+.joe13-wa .j13-rows { overflow: hidden; }
+.joe13-wa .j13-rows button {
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 24px; color: var(--j13-ink); text-align: start;
+  cursor: pointer; background: none; border: 0; border-radius: 0; outline-offset: -3px;
+}
+.joe13-wa .j13-rows button + button { border-top: 1px solid var(--j13-line); }
+.joe13-wa .j13-rows button:hover { background: var(--j13-hover); }
+.joe13-wa .j13-rows svg { flex: none; color: var(--j13-blue-ink); }
+.joe13-wa .j13-rows svg:last-child { color: var(--j13-ink-2); }
+.joe13-wa .j13-rows span { flex: 1; min-width: 0; }
+.joe13-wa :is(.j13-rows, .j13-actions) :is(strong, small) { display: block; }
+.joe13-wa :is(.j13-rows, .j13-actions) strong { font-size: 15.5px; font-weight: 600; }
+.joe13-wa :is(.j13-rows, .j13-actions) small { margin-top: 1px; font-size: 14px; line-height: 1.5; color: var(--j13-ink-2); }
+[dir='rtl'] .joe13-wa .j13-flip { transform: scaleX(-1); }
+
+.joe13-wa .j13-number > header { position: relative; display: flex; align-items: center; gap: 16px; padding: 18px 24px; }
+.joe13-wa .j13-number:not(.is-open):hover { border-color: var(--j13-edge); }
+.joe13-wa .j13-number__id { flex: 1; min-width: 0; color: var(--j13-ink-2); font-variant-numeric: tabular-nums; }
+.joe13-wa .j13-number h2 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--j13-ink); overflow-wrap: anywhere; }
+.joe13-wa .j13-number h2 button { padding: 0; font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+/* The whole closed card opens it. */
+.joe13-wa .j13-number h2 button::after { content: ''; position: absolute; inset: 0; }
+.joe13-wa .j13-number__body { display: grid; gap: 24px; padding: 24px; border-top: 1px solid var(--j13-line); }
+.joe13-wa .j13-number .j13-link__body { margin: 0; justify-self: center; gap: 28px clamp(28px, 5vw, 56px); padding: 8px 0; }
+.joe13-wa .j13-number .j13-link__code { width: 280px; padding: 14px; }
+.joe13-wa .j13-number .j13-link__how li { font-size: 15.5px; }
+.joe13-wa .j13-by-phone { justify-self: center; width: min(100%, 400px); display: grid; justify-items: center; }
+.joe13-wa .j13-by-phone > :first-child { width: 100%; }
+.joe13-wa .j13-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.joe13-wa .j13-problem { margin: 0; color: var(--j13-bad); }
+.joe13-wa .j13-progress p { margin: 0 0 8px; }
+.joe13-wa .j13-progress > div { height: 6px; overflow: hidden; background: var(--j13-soft); border-radius: 3px; }
+.joe13-wa .j13-progress span { display: block; height: 100%; background: var(--j13-blue); }
+.joe13-wa .j13-actions { margin: 0 -24px -24px; padding: 0; list-style: none; }
+.joe13-wa .j13-actions li { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 24px; border-top: 1px solid var(--j13-line); }
+.joe13-wa .j13-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 20px 24px; }
+.joe13-wa .j13-add label { flex: 1 0 100%; font-weight: 600; }
+.joe13-wa .j13-add input {
+  flex: 1 1 220px; min-width: 0; height: 42px; padding: 0 14px; font-size: 15px; color: var(--j13-ink);
+  background: transparent; border: 1px solid var(--j13-edge); border-radius: 10px;
+}
+.joe13-wa .j13-add input:focus { outline: 0; border-color: var(--j13-blue-ink); }
+
+/* Reply suggestions, a tab of AI replies: the settings styles without the settings page's side list. */
+html body .wa-web-desktop.wa-web-desktop.wa-web-desktop:not(#wa-st):not(#j13) .j13-suggest.wa-settings-pane { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 !important; background: none !important; }
+html body .wa-web-desktop.wa-web-desktop.wa-web-desktop:not(#wa-st):not(#j13) .j13-suggest.wa-settings-pane > * { grid-column: 1; }
+
+@media (max-width: 900px) {
+  .joe13-wa .j13-link { padding-top: 68px; }
+  .joe13-wa .j13-link__body { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; }
+  .joe13-wa .j13-link__code { width: min(78vw, 360px, 48dvh); min-width: 240px; }
+  .joe13-wa .j13-link h1 { margin-bottom: 18px; text-align: center; }
+}
+@media (max-width: 768px) {
+  .joe13-wa .j13-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .joe13-wa .j13-page { padding: 8px 16px 112px; }
+  .joe13-wa .j13-who { grid-template-columns: auto minmax(0, 1fr); gap: 18px; padding: 20px; }
+  .joe13-wa .j13-face.is-large { width: 68px; height: 68px; font-size: 28px; }
+  .joe13-wa .j13-who h1 { font-size: 22px; }
+  .joe13-wa .j13-who > .j13-btn { grid-column: 1 / -1; }
+  .joe13-wa .j13-number > header { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .joe13-wa .j13-number__body { padding: 20px 16px; }
+  .joe13-wa .j13-actions { margin: 0 -16px -20px; }
+  .joe13-wa .j13-actions li { padding: 14px 16px; }
+  .joe13-wa .j13-rows button { padding: 15px 18px; }
+}
+
+/* Quiet scroll bars: blue is for things you press. */
+html body .joe13-wa :is(*, .nice-scroll, .wa-ui-scroll):not(#j13-a):not(#j13-b):not(#j13-c)::-webkit-scrollbar-thumb { background: var(--j13-edge) padding-box !important; }
+
+/* Every page of the section sits on the dashboard's own background. */
+html body .wa-web-desktop:is([data-wa-tab='settings'], [data-wa-tab='agent']):not(#wa-op):not(#wa-op2):not(#wa-st):not(#j13) :is(.wa-web-workspace, .wa-web-main, .wa-settings-pane) { background: var(--j13-page) !important; }
+html.dark body .joe13-wa button[role='switch']:not(#j13-a):not(#j13-b):not(#j13-c) > span { background: #fff !important; }
+html.dark body .wa-web-desktop:not(#wa-st):not(#wa-st2):not(#j13) .wa-ag-save { color: #fff !important; }
+
+/* Groups: a warning above the page takes its own height instead of pushing the lists off the screen. */
+@media (min-width: 769px) {
+  html body .wa-web-desktop[data-wa-tab='groups']:not(#wa-op):not(#wa-op2):not(#j13) .wa-web-main { display: flex !important; flex-direction: column; overflow: hidden !important; }
+  html body .wa-web-desktop[data-wa-tab='groups']:not(#wa-op):not(#wa-op2):not(#j13) .wa-web-main > .wa-grp { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
+}
+
+/* The phone form's own "back" button repeats the "Link with a QR code instead" under it. */
+.joe13-wa .j13-by-phone form > button[type='button'] { display: none; }
+
+/* ------------------------------------------------------------- chat list top */
+/* The plus floats inside the search field, at its end. */
+html body .joe13-wa .wa-web-desktop :is(.wa-desktop-search-inline, .wa-m-search) { position: relative; padding-inline-end: 42px !important; }
+html body .joe13-wa .wa-web-desktop :is(.wa-desktop-search-inline, .wa-m-search) .wa-contacts-plus:not(#wa-st):not(#wa-st2):not(#j13) {
+  position: absolute; inset-block: 0; inset-inline-end: 5px; margin-block: auto; display: grid !important; place-items: center;
+  width: 32px !important; height: 32px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important;
+  border-radius: 10px !important; background: var(--j13-blue) !important; box-shadow: none !important; transform: none;
+}
+html body .joe13-wa .wa-web-desktop .wa-contacts-plus:not(#wa-st):not(#wa-st2):not(#j13):hover { background: var(--j13-blue-hover) !important; }
+/* Quiet numbers beside All, Unread and Favorites. */
+html body .joe13-wa .wa-web-desktop :is(.wa-filter-pill__count, .wa-m-chip__count):not(#wa-st):not(#wa-st2):not(#j13) {
+  min-width: 0 !important; width: auto !important; height: auto !important; padding: 0 !important; background: none !important;
+  font-size: 11px !important; font-weight: 600 !important; line-height: 1 !important; color: var(--j13-blue-ink) !important;
+}
+html body .joe13-wa .wa-web-desktop .wa-contacts-plus:not(#wa-st):not(#wa-st2):not(#wa-st3):not(#j13) :is(svg, svg *) { color: #fff !important; stroke: #fff !important; }
+
+/* ------------------------------------------------- a message kept on the phone */
+html body .joe13-wa .wa-phone-only { display: flex; align-items: center; gap: 8px; max-width: 320px; padding: 4px 2px; font-size: 13.5px; line-height: 1.5; color: var(--j13-ink-2); }
+html body .joe13-wa .wa-phone-only > svg { flex: none; }
+html body .joe13-wa .wa-phone-only > button { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: inherit; }
+html body .joe13-wa .wa-phone-only > button:hover { background: var(--j13-hover); color: var(--j13-ink); }
+/* Lists in a message keep their bullets and numbers. */
+html body .joe13-wa .md-message ul.md-list { list-style: disc; }
+html body .joe13-wa .md-message ol.md-list { list-style: decimal; }
+
+/* No groups: one message in the middle of the page. */
+html body .wa-grp-none:not(#wa-op):not(#wa-op2):not(#j13) {
+  display: grid; flex: 1; place-content: center; justify-items: center; gap: 8px; min-height: min(70dvh, 560px); height: 100%; padding: 32px 24px; text-align: center; color: var(--j13-ink-2); background: var(--j13-page);
+}
+html body .wa-grp-none:not(#wa-op):not(#wa-op2):not(#j13) > svg { box-sizing: content-box; padding: 19px; margin-bottom: 10px; color: var(--j13-blue-ink); background: var(--j13-soft); border-radius: 50%; }
+html body .wa-grp-none:not(#wa-op):not(#wa-op2):not(#j13) h2 { font-size: 1.3rem; font-weight: 600; color: var(--j13-ink); }
+html body .wa-grp-none:not(#wa-op):not(#wa-op2):not(#j13) p { max-width: 44ch; line-height: 1.7; }
+html body .wa-grp-none:not(#wa-op):not(#wa-op2):not(#j13) button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; margin-top: 12px; padding: 0 18px; font-weight: 600; color: var(--j13-ink); background: var(--j13-card); border: 1px solid var(--j13-edge); border-radius: 10px;
+}
+html body .wa-grp-none:not(#wa-op):not(#wa-op2):not(#j13) button:hover { background: var(--j13-hover); }
+
+/* ------------------------------------------------- the box being typed in */
+/* A thin blue border says where the cursor is: no ring or glow around the message box or a search. */
+html body :is(.wa-input-pill, .wa-desktop-search-inline, .wa-m-search, .wa-findbar__field, .wa-dx__search, .wa-gi__search, .wa-pinside__search, .wa-sa__search, .wa-ag-search, .wct-search):not(#wa-st):not(#wa-st2):not(#wa-st3):not(#wa-st4):not(#j13):focus-within {
+  border-color: var(--j13-blue-ink, #2456d6) !important; outline: 0 !important; box-shadow: none !important;
+}
+html body :is(.wa-input-pill, .wa-desktop-search-inline, .wa-m-search, .wa-findbar__field, .wa-dx__search, .wa-gi__search, .wa-pinside__search, .wa-sa__search, .wa-ag-search, .wct-search):not(#wa-st):not(#wa-st2):not(#wa-st3):not(#j13) :is(input, textarea, [contenteditable]):focus {
+  outline: 0 !important; box-shadow: none !important;
+}
+/* The search in a menu, such as Assign chat. */
+html body .wa-ui-search > .wa-ui-input:not(#wa-st):not(#wa-st2):not(#wa-st3):not(#wa-st4):not(#j13):focus { border-color: var(--j13-blue-ink, #2456d6) !important; outline: 0 !important; box-shadow: none !important; }

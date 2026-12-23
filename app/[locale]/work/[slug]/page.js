@@ -25,6 +25,8 @@ function labelsFor(locale) {
     visit: t('Visit site', 'زيارة الموقع'),
     opensNew: t('opens in a new tab', 'يفتح في تبويب جديد'),
     cta: t('Build something like this', 'ابنِ شيئًا مشابهًا'),
+    order: t('Request this product', 'اطلب هذا المنتج'),
+    pricing: t('Full pricing details', 'تفاصيل الأسعار الكاملة'),
     about: t('About the project', 'عن المشروع'),
     facts: t('Project facts', 'معلومات المشروع'),
     features: t('What it does', 'ماذا يقدم'),
@@ -85,6 +87,17 @@ export default function WorkPage({ params: { locale, slug } }) {
         description: item.summary,
         url: pageUrl(locale, slug),
         ...(item.kind === 'product' ? { applicationCategory: 'BusinessApplication', operatingSystem: 'Web' } : {}),
+        ...(item.pricing
+          ? {
+              offers: {
+                '@type': 'AggregateOffer',
+                priceCurrency: item.pricing.code,
+                lowPrice: Math.min(...item.pricing.tiers.map((tier) => tier.price)),
+                highPrice: Math.max(...item.pricing.tiers.map((tier) => tier.price)),
+                offerCount: item.pricing.tiers.length,
+              },
+            }
+          : {}),
         ...(item.url ? { sameAs: item.url } : {}),
         ...(item.cover ? { image: `${SITE_URL}${item.cover}` } : {}),
         keywords: item.stack.join(', '),

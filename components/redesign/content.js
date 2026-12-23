@@ -4,7 +4,7 @@ import { getWork } from './work';
 /*
  * All copy for the home page, in both locales. This module is the page's i18n
  * source: components never contain user-facing text; they read it from here.
- * Shared data (process, projects, testimonials, stats, stack, plans, contact
+ * Shared data (process, projects, testimonials, stats, stack, contact
  * details) is read from the existing content files so /temp and / stay in sync.
  */
 
@@ -87,7 +87,6 @@ export function getRedesignContent(locale) {
       { id: 'studio', name: t('About', 'من نحن'), shape: 'studio', nav: true },
       { id: 'stack', name: t('Stack', 'التقنيات'), shape: 'stack' },
       { id: 'voices', name: t('Clients', 'العملاء'), shape: 'voices' },
-      { id: 'plans', name: t('Plans', 'الباقات'), shape: 'plans', nav: true },
       { id: 'contact', name: t('Contact', 'تواصل'), shape: 'contact' },
     ],
 
@@ -243,23 +242,6 @@ export function getRedesignContent(locale) {
       rating: t('Rated 5 out of 5', 'التقييم 5 من 5'),
       pause: t('Pause the moving reviews', 'إيقاف حركة المراجعات'),
       play: t('Play the moving reviews', 'تشغيل حركة المراجعات'),
-    },
-
-    plans: {
-      eyebrow: t('Engagement', 'التعاقد'),
-      title: t('Ways to work with us', 'طرق العمل معنا'),
-      lead: t(
-        'Start with a small team and scale up, or bring us a whole platform. Every plan includes code reviews and weekly reports.',
-        'ابدأ بفريق صغير وتوسّع، أو أحضر لنا منصة كاملة. كل باقة تشمل مراجعة الكود وتقارير أسبوعية.',
-      ),
-      popular: base.pricing.popular,
-      month: base.pricing.month,
-      choose: t('Choose this plan', 'اختر هذه الباقة'),
-      custom: base.pricing.customCta,
-      included: t('What’s included', 'ما تشمله الباقة'),
-      icons: ['rocket', 'lightning', 'cube'],
-      plans: base.pricing.plans,
-      prefill: (name) => t(`I'm interested in the ${name}.`, `أنا مهتم بـ ${name}.`),
     },
 
     contact: {
