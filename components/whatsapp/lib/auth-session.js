@@ -33,19 +33,22 @@ export function storeSession(data) {
 	window.dispatchEvent(new Event('app:user-updated'));
 }
 
-/** Asks for a fresh token while the dashboard session lasts; null when it has ended. */
+/**
+ * Asks for a fresh token while the dashboard session lasts; null when it has ended.
+ * Throws when WhatsApp itself does not answer: the person is still signed in, so callers
+ * must not send them to the login page.
+ */
 export function refreshSession() {
 	if (refreshing) return refreshing;
 	refreshing = (async () => {
 		try {
 			const res = await fetch('/api/v1/joe13/session', { credentials: 'same-origin', cache: 'no-store' });
-			if (!res.ok) return null;
+			if (res.status === 401 || res.status === 403) return null;
+			if (!res.ok) throw new Error(`WhatsApp is not available (${res.status})`);
 			const data = await res.json();
 			if (!data?.accessToken) return null;
 			storeSession(data);
 			return data.accessToken;
-		} catch {
-			return null;
 		} finally {
 			setTimeout(() => {
 				refreshing = null;

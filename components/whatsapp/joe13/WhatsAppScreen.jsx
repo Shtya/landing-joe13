@@ -83,8 +83,10 @@ function useWhatsAppDocument() {
 /** Signs the copied screen in with the dashboard session before it starts. */
 function useSession() {
   const [state, setState] = useState('loading');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
+    setState('loading');
     (async () => {
       const token = await refreshSession();
       if (!alive) return;
@@ -101,12 +103,12 @@ function useSession() {
       }
       if (user?.id) localStorage.setItem(USER_KEY, user.id);
       if (alive) setState('ready');
-    })();
+    })().catch(() => alive && setState('down'));
     return () => {
       alive = false;
     };
-  }, []);
-  return state;
+  }, [attempt]);
+  return [state, () => setAttempt((n) => n + 1)];
 }
 
 /** So7baFit hid its site menu from the WhatsApp rail; here that is the dashboard menu. */
@@ -123,7 +125,7 @@ function useDashboardMenu() {
 
 export default function WhatsAppScreen({ locale }) {
   const styled = useWhatsAppDocument();
-  const session = useSession();
+  const [session, retry] = useSession();
   const sidebarChrome = useDashboardMenu();
   // So7baFit's React Query settings (context/ReactQuery.jsx).
   const [queryClient] = useState(
@@ -155,7 +157,7 @@ export default function WhatsAppScreen({ locale }) {
           </QueryClientProvider>
         </NextIntlClientProvider>
       ) : (
-        <OpeningScreen locale={locale} />
+        <OpeningScreen locale={locale} down={session === 'down'} onRetry={retry} />
       )}
     </div>
   );
