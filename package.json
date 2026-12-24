@@ -11,7 +11,7 @@
     "agent:worker": "node scripts/agent-worker.mjs",
     "dev:next": "next dev",
     "yt-dlp:install": "node scripts/install-yt-dlp.mjs",
-    "postinstall": "node scripts/patch-baileys-delivery-receipts.mjs"
+    "postinstall": "node scripts/patch-baileys-delivery-receipts.mjs && node scripts/patch-next-google-fonts.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
