@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Ellipsis, MessageCircle, Pause, Pencil, Play, Send, Trash2 } from 'lucide-react';
+import { ChartColumn, Download, Ellipsis, MessageCircle, Pause, Pencil, Play, Send, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDeferredValue, useState } from 'react';
 import { api, useApi } from '../api';
@@ -69,6 +69,11 @@ export default function Campaign({ locale, id }) {
         {editable && (
           <Button kind="quiet" icon={Pencil} onClick={() => setDialog('edit')}>
             {p('تعديل', 'Edit')}
+          </Button>
+        )}
+        {counts.remaining < counts.total && (
+          <Button kind="quiet" icon={ChartColumn} href={`/${locale}/dashboard/reports?campaign=${id}`}>
+            {p('تقرير الحملة', 'Campaign report')}
           </Button>
         )}
         <Menu

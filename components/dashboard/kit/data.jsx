@@ -147,6 +147,54 @@ export function Bars({ rows, onPick, picked }) {
   );
 }
 
+const SHOWN_DAYS = 30;
+
+/**
+ * People per day in two parts, reached and not. days: [{ day: 'YYYY-MM-DD', reached, missed }],
+ * oldest first; days with nobody in between are drawn empty.
+ */
+export function Days({ locale, days, reached, missed }) {
+  const p = t(locale);
+  const on = new Map(days.map((d) => [d.day, d]));
+  const at = (day) => new Date(`${day}T00:00:00Z`).getTime();
+  const end = at(days[days.length - 1].day);
+  const from = Math.max(at(days[0].day), end - (SHOWN_DAYS - 1) * 86400000);
+  const shown = [];
+  for (let time = from; time <= end; time += 86400000) {
+    const day = new Date(time).toISOString().slice(0, 10);
+    shown.push(on.get(day) || { day, reached: 0, missed: 0 });
+  }
+  const max = Math.max(1, ...shown.map((d) => d.reached + d.missed));
+  const name = (day) => new Date(at(day)).toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+  const step = Math.ceil(shown.length / 8); // names that fit under the columns
+  return (
+    <figure className="dsh-days">
+      <figcaption>
+        <span className="is-info"><i className="dsh-dot" />{reached}</span>
+        <span className="is-bad"><i className="dsh-dot" />{missed}</span>
+        {from > at(days[0].day) && <small>{p('آخر 30 يومًا', 'Last 30 days')}</small>}
+        <small>{p('أكثر يوم:', 'Busiest day:')} {num(max)}</small>
+      </figcaption>
+      <ol>
+        {shown.map((d, i) => (
+          <li key={d.day} tabIndex={0} aria-label={`${name(d.day)}: ${reached} ${num(d.reached)}, ${missed} ${num(d.missed)}`}>
+            <div aria-hidden>
+              {d.missed > 0 && <i className="is-bad" style={{ height: `${(d.missed / max) * 100}%` }} />}
+              {d.reached > 0 && <i className="is-info" style={{ height: `${(d.reached / max) * 100}%` }} />}
+            </div>
+            <span aria-hidden>{i % step === 0 ? name(d.day) : ''}</span>
+            <b aria-hidden>
+              {name(d.day)}
+              <small>{reached} {num(d.reached)}</small>
+              <small>{missed} {num(d.missed)}</small>
+            </b>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
 /**
  * The table used everywhere; on phones each row becomes a small card.
  * columns: [{ key, label, cell(row), num, wide, end }]; the first is the title.

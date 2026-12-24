@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ClipboardCheck, Download, Ellipsis, Pause, Play, Trash2 } from 'lucide-react';
+import { ChartColumn, Check, ClipboardCheck, Download, Ellipsis, Pause, Play, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDeferredValue, useState } from 'react';
 import { localPhone } from '@/lib/agent/phone';
@@ -78,6 +78,7 @@ export default function Campaign({ locale, id }) {
         <Menu
           label={p('خيارات الحملة', 'Campaign options')}
           items={[
+            { icon: ChartColumn, label: p('تقرير الحملة', 'Campaign report'), href: `/${locale}/dashboard/reports?of=calls&campaign=${id}` },
             { icon: Download, label: p('تنزيل النتائج', 'Download results'), href: `/api/agent/campaigns/${id}/export?lang=${locale}`, download: '' },
             { icon: ClipboardCheck, label: type.goal.add[locale], onClick: () => setDialog('goal') },
             campaign.status !== 'running' && { icon: Trash2, label: p('حذف الحملة', 'Delete campaign'), danger: true, onClick: () => setDialog('delete') },

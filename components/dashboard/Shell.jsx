@@ -1,6 +1,6 @@
 'use client';
 
-import { AudioLines, Bot, ChevronsUpDown, Languages, LayoutGrid, ListChecks, LogOut, Megaphone, Menu as MenuIcon, MessageCircle, MessagesSquare, Moon, Palette, PanelRightClose, PanelRightOpen, Phone, PhoneOff, Settings, SlidersHorizontal, Smartphone, Sun, User, UserCog, Users } from 'lucide-react';
+import { AudioLines, Bot, ChartColumn, ChevronsUpDown, Languages, LayoutGrid, ListChecks, LogOut, Megaphone, Menu as MenuIcon, MessageCircle, MessagesSquare, Moon, Palette, PanelRightClose, PanelRightOpen, Phone, PhoneOff, Settings, SlidersHorizontal, Smartphone, Sun, User, UserCog, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -167,6 +167,7 @@ export default function Shell({ locale, user, role, children }) {
             <div>
               {(manager ? [
                 [base, LayoutGrid, p('كل الموظفين الآليين', 'All agents')],
+                [`${base}/reports`, ChartColumn, p('التقارير', 'Reports')],
                 [`${base}/do-not-call`, PhoneOff, p('عدم الاتصال', 'Do not call')],
                 [`${base}/users`, UserCog, role === SUPER ? p('المستخدمون', 'Users') : p('فريقي', 'My team')],
               ] : []).map((x) => item(x))}

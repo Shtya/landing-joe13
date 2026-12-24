@@ -90,6 +90,7 @@ prompts, online, statuses, calls, documents, email memo) are hidden and their co
 - "Send now" is saved as every hour of every day (0 to 24); the daily limit and the gap still apply. Running campaigns of one number take turns.
 - It shares the do-not-call list with the calling agents. Whoever replies "إيقاف" / STOP is added to it. Nothing about stopping is added to the message itself.
 - "Test" campaigns make up results and send nothing.
+- The report (`/dashboard/reports`) reads these tables through `lib/reports/whatsapp.mjs`, added to the same API as `reports/whatsapp`.
 
 ## Teams (JOE13's own rules)
 

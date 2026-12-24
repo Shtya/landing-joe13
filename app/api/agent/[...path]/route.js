@@ -13,6 +13,7 @@ import { loadAgent, markSynced, missingForLive, saveSettings, settingsSchema } f
 import * as twilio from '@/lib/agent/twilio';
 import { TYPES, typeOf } from '@/lib/agent/types';
 import { UserError, createUser, listUsers, resetPassword, setStatus, updateUser } from '@/lib/agent/users';
+import { callsExport, callsOverview, callsPeople } from '@/lib/reports/calls';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -319,6 +320,9 @@ const routes = [
     ]);
     return { calls, found: found.n, pageSize: PAGE };
   }],
+  ['GET', 'reports/calls', 'user', ({ url }) => callsOverview(q, url)],
+  ['GET', 'reports/calls/people', 'user', ({ url }) => callsPeople(q, url)],
+  ['GET', 'reports/calls/export', 'user', ({ url }) => callsExport(q, url)],
   ['GET', `calls/${uuid}`, 'user', async ({ params: [id] }) => {
     const call = await one(
       `SELECT k.*, ct.name, c.name AS campaign FROM agent_calls k LEFT JOIN agent_contacts ct ON ct.id = k.contact_id

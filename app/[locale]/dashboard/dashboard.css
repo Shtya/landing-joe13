@@ -669,3 +669,31 @@ html:has(.dsh) { scrollbar-color: var(--scroll, #33415f) transparent; scrollbar-
 @media (prefers-reduced-motion: reduce) {
   .dsh *, .dsh *::before, .dsh ::backdrop { animation: none !important; transition: none !important; }
 }
+
+/* ----------------------------------------------------------------- reports */
+.dsh-funnel:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dsh-report-scope { display: flex; flex-wrap: wrap; gap: 10px; }
+.dsh .dsh-report-scope > .dsh-select { flex: 0 1 320px; width: auto; }
+.dsh-report-people { min-height: 90vh; scroll-margin-top: 20px; }
+.dsh-days { display: grid; gap: 14px; }
+.dsh-days figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 0.875rem; color: var(--ink-2); }
+.dsh-days figcaption span { display: inline-flex; align-items: center; gap: 7px; }
+.dsh-days figcaption small { color: var(--ink-3); }
+.dsh-days ol { display: flex; gap: 3px; }
+.dsh-days li { position: relative; flex: 1 1 0; min-width: 0; border-radius: 6px; }
+.dsh-days li > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; height: 170px; border-bottom: 1px solid var(--edge); }
+.dsh-days li i { flex: none; width: 100%; max-width: 22px; min-height: 2px; background: var(--tone); }
+.dsh-days li i:first-child { border-radius: 4px 4px 0 0; }
+.dsh-days li:is(:hover, :focus-visible) > div { background: var(--hover); }
+.dsh-days li > span { display: block; height: 1.8em; margin-top: 6px; font-size: 0.75rem; line-height: 1.8; white-space: nowrap; color: var(--ink-3); text-align: center; overflow: visible; }
+.dsh-days li > b { position: absolute; z-index: 2; bottom: 100%; left: 50%; display: none; padding: 8px 12px; font-size: 0.8125rem; white-space: nowrap; background: var(--raised); border: 1px solid var(--edge); border-radius: var(--r-m); box-shadow: var(--shade); translate: -50% 40px; pointer-events: none; }
+.dsh-days li > b small { display: block; font-weight: 400; color: var(--ink-2); }
+.dsh-days li:is(:hover, :focus-visible) > b { display: block; }
+.dsh-days li:first-child:not(:last-child) > b { inset-inline: 0 auto; translate: 0 40px; }
+.dsh-days li:last-child:not(:first-child) > b { inset-inline: auto 0; translate: 0 40px; }
+@media (max-width: 900px) {
+  .dsh-funnel:has(> :nth-child(5)) { grid-template-columns: 1fr 1fr; gap: 18px 0; }
+  .dsh-funnel:has(> :nth-child(5)) > div:nth-child(odd) { padding-inline-start: 0; border: 0; }
+  .dsh .dsh-report-scope > .dsh-select { flex: 1 1 100%; }
+  .dsh-days li > div { height: 120px; }
+}
