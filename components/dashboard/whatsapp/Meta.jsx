@@ -61,6 +61,27 @@ const Out = ({ href, children }) => (
   </a>
 );
 
+/** What Meta asks for to deliver messages here: under the app's WhatsApp, Configuration. */
+function WebhookDetails({ locale, path, token }) {
+  const p = t(locale);
+  const [origin, setOrigin] = useState('');
+  useEffect(() => setOrigin(window.location.origin), []);
+  return (
+    <div className="dsh-stack is-tight">
+      <p className="dsh-dim">
+        {p('افتح', 'Open')} <Out href={APPS}>{p('تطبيقك في Meta', 'your Meta app')}</Out>{p('، ثم WhatsApp ثم Configuration، وضع القيمتين، وفعّل', ', WhatsApp, Configuration. Enter these two and subscribe to')} <bdi>messages</bdi>.
+      </p>
+      <span>Callback URL</span>
+      <Code locale={locale}>{`${origin}${path}`}</Code>
+      <span>Verify token</span>
+      <Code locale={locale}>{token}</Code>
+      {origin && !origin.startsWith('https:') && (
+        <Notice tone="warn">{p('Meta لا تقبل إلا عنوانًا آمنًا (https). افتح الداشبورد من دومين آمن وسيتغير العنوان هنا تلقائيًا. الإرسال والحملات لا يحتاجان إلى ذلك.', 'Meta only accepts a secure (https) address. Open the dashboard on a secure domain and the address here changes by itself. Sending and campaigns do not need this.')}</Notice>
+      )}
+    </div>
+  );
+}
+
 /** Put in the number's details, test them, and turn it on. account: one that is being changed. */
 function Connect({ locale, account, onDone, onCancel }) {
   const p = t(locale);
@@ -184,9 +205,6 @@ function Receiving({ locale, account, path, reload }) {
           ? <>{p('آخر ما وصل من Meta:', 'Last received from Meta:')} <bdi>{when(locale, account.webhookAt)}</bdi></>
           : p('بدون هذه الخطوة يُرسل الرقم فقط: لا تظهر الردود، ولا من وصلته الرسالة وقرأها.', 'Without this step the number only sends: replies, deliveries and reads do not show.')}
       </p>
-      {origin && !secure && (
-        <Notice tone="warn">{p('Meta لا ترسل إلا إلى موقع عنوانه آمن (https). افتح الداشبورد من دومين آمن ثم اربط الاستقبال. الإرسال والحملات تعمل من الآن.', 'Meta only delivers to a secure (https) address. Open the dashboard on a secure domain, then link receiving. Sending and campaigns already work.')}</Notice>
-      )}
       {secure && (
         <div className="dsh-row">
           <Button kind="quiet" icon={RefreshCw} busy={busy} onClick={() => link(false)}>
@@ -196,15 +214,7 @@ function Receiving({ locale, account, path, reload }) {
       )}
       <details className="dsh-more" open={!secure || undefined}>
         <summary>{p('الربط يدويًا من Meta', 'Link it by hand in Meta')}</summary>
-        <div className="dsh-stack is-tight">
-          <p className="dsh-dim">
-            {p('افتح', 'Open')} <Out href={APPS}>{p('تطبيقك في Meta', 'your Meta app')}</Out>{p('، ثم WhatsApp ثم Configuration، وضع القيمتين، وفعّل', ', WhatsApp, Configuration. Enter these two and subscribe to')} <bdi>messages</bdi>.
-          </p>
-          <span>Callback URL</span>
-          <Code locale={locale}>{`${origin}${path}`}</Code>
-          <span>Verify token</span>
-          <Code locale={locale}>{account.verifyToken}</Code>
-        </div>
+        <WebhookDetails locale={locale} path={path} token={account.verifyToken} />
       </details>
       {moving && (
         <Confirm locale={locale} title={p('نقل الاستقبال إلى هنا؟', 'Move receiving here?')} action={p('انقله إلى هنا', 'Move it here')} onConfirm={() => link(true)} onClose={() => setMoving(null)}>
@@ -432,6 +442,7 @@ export default function Meta({ locale, chosen }) {
       <Problem locale={locale} error={error} />
       <Kinds locale={locale} official />
       {open ? (
+        <>
         <Connect
           key={form === 'edit' ? account.id : 'new'}
           locale={locale}
@@ -443,6 +454,19 @@ export default function Meta({ locale, chosen }) {
             setForm(null);
           }}
         />
+        {form !== 'edit' && (
+          <>
+            <Card title={p('استقبال رسائل العملاء (Webhook)', 'Receiving customers’ messages (webhook)')}>
+              <WebhookDetails locale={locale} path={data.webhookPath} token={data.verifyToken} />
+            </Card>
+            <Card title={p('محادثات الرقم الرسمي', 'The official number’s chats')}>
+              <p className="dsh-dim">
+                {p('بعد تشغيل الرقم تفتح محادثاته في صفحة', 'Once the number is on, its chats open on the')} <Link href={pages(locale)}>{p('المحادثات', 'Chats')}</Link>{p(' نفسها. اختر الرقم من القائمة أعلى الصفحة لتنتقل بينه وبين الأرقام المربوطة.', ' page. Pick the number from the list at the top to switch between it and the linked numbers.')}
+              </p>
+            </Card>
+          </>
+        )}
+        </>
       ) : (
         <OfficialNumber locale={locale} account={account} overview={data} reload={reload} onEdit={() => setForm('edit')} />
       )}

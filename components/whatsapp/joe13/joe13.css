@@ -269,3 +269,7 @@ html body .joe13-wa .j13-window { display: flex; flex-wrap: wrap; align-items: c
 .joe13-wa .j13-window .j13-btn { min-height: 34px; padding-inline: 14px; }
 html body .joe13-wa .j13-window.is-closed { padding: 16px; font-size: 0.9rem; color: var(--j13-ink); }
 .joe13-wa .j13-window.is-closed .j13-btn { min-height: 42px; }
+/* The number whose chats are shown, above their list. */
+html body .joe13-wa .j13-switch { margin-bottom: 10px; }
+html body .joe13-wa .j13-switch > .wa-asw { min-width: 0; max-width: none; }
+html body .joe13-wa .j13-switch .wa-asw__trigger { width: 100%; }

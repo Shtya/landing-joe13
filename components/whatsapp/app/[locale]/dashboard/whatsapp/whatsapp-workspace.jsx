@@ -18260,6 +18260,12 @@ function WhatsAppWorkspaceContent() {
 											/>
 										</div>
 									</div>
+									{/* JOE13: which number's chats these are, linked or official. */}
+									{accounts.length > 1 && !showcaseOnly && (
+										<div className="j13-switch">
+											<AccountSwitcherDropdown accounts={accounts} value={accountId} onChange={selectWhatsAppAccount} labels={t} statusLabels={t} locale={locale} />
+										</div>
+									)}
 									<div className="mb-2.5 hidden items-center gap-2 min-[769px]:flex">
 										<div className="wa-desktop-search-inline wa-desktop-search-always min-w-0 flex-1">
 										<Search size={19} className="wa-desktop-search-inline__icon" />

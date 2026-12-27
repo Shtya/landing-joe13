@@ -236,6 +236,7 @@ export function AccountSwitcherDropdown({
 					? 'err'
 					: 'off';
 	const ar = locale === 'ar';
+	const nameOf = account => `${account.label}${account.providerName === 'meta' ? (ar ? ' (رسمي)' : ' (Official)') : ''}`;
 
 	return (
 		<div ref={rootRef} className="wa-asw relative min-w-[220px] max-w-[300px]">
@@ -253,7 +254,7 @@ export function AccountSwitcherDropdown({
 					<span className="wa-asw__dot" aria-hidden="true" />
 				</span>
 				<span className="wa-asw__copy">
-					<span className="wa-asw__name">{selected?.label || labels.accounts}</span>
+					<span className="wa-asw__name">{selected ? nameOf(selected) : labels.accounts}</span>
 					{selectedStatus ? <span className="wa-asw__status">{selectedStatus.label}</span> : null}
 				</span>
 				<ChevronDown size={16} className="wa-asw__chev" aria-hidden="true" />
@@ -296,7 +297,7 @@ export function AccountSwitcherDropdown({
 											<span className="wa-asw__dot" aria-hidden="true" />
 										</span>
 										<span className="wa-asw-row__copy">
-											<span className="wa-asw-row__name">{account.label}{account.providerName === 'meta' ? ` (${locale === 'ar' ? 'رسمي' : 'Official'})` : ''}</span>
+											<span className="wa-asw-row__name">{nameOf(account)}</span>
 											<span className="wa-asw-row__sub">
 												<span className={`wa-asw-row__state is-${tone}`}>{meta.label}</span>
 												<span className="wa-asw-row__sep" aria-hidden="true" />
