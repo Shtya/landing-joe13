@@ -2,7 +2,9 @@
 // WhatsApp > Linked numbers: one card per number. The open card links the number, or shows it and
 // what can be done with its link.
 import { ChevronDown, Loader2, MessageCircle, Plus, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
+import Kinds from '../../dashboard/whatsapp/Kinds';
 import { LinkCode } from './LinkScreen';
 import { Face, Facts, PhoneCopy, StatusPill, phoneOf } from './number-parts';
 
@@ -34,6 +36,20 @@ export default function NumbersPage({
 
   const details = account => {
     const connected = account.status === 'connected';
+    if (account.providerName === 'meta') {
+      return (
+        <div className="j13-number__body">
+          <p>{ar ? 'رقم رسمي من Meta. بياناته وقوالبه في صفحة واتساب الرسمي.' : 'An official number from Meta. Its details and templates are on the Official WhatsApp page.'}</p>
+          <div className="j13-buttons">
+            <button type="button" className="j13-btn is-main" onClick={onOpenChats}>
+              <MessageCircle size={17} aria-hidden="true" />
+              {ar ? 'افتح المحادثات' : 'Open chats'}
+            </button>
+            <Link className="j13-btn" href={`/${locale}/dashboard/whatsapp/meta?account=${account.id}`}>{ar ? 'صفحة الرقم' : 'The number’s page'}</Link>
+          </div>
+        </div>
+      );
+    }
     const bringing = connected && account.syncPhase === 'hydrating';
     const percent = Math.max(6, Math.min(99, Number(syncProgress) || 40));
     return (
@@ -126,6 +142,7 @@ export default function NumbersPage({
 
   return (
     <div className="j13-page">
+      {isAdmin ? <Kinds locale={locale} /> : null}
       <div className="j13-page__bar">
         <p>{summary}</p>
         {isAdmin && !adding ? (

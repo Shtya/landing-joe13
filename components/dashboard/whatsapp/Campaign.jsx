@@ -3,10 +3,13 @@
 import { ChartColumn, Download, Ellipsis, MessageCircle, Pause, Pencil, Play, Send, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDeferredValue, useState } from 'react';
+import { explainMeta } from '@/lib/whatsapp/joe13/meta/errors';
+import { slotsOf } from '@/lib/whatsapp/joe13/meta/template';
 import { api, useApi } from '../api';
 import { Bars, Button, Card, Confirm, Dialog, Field, Funnel, Input, Loading, Menu, Notice, PageHead, Pager, Problem, SearchInput, Select, Table, Title, Trace, useToast } from '../kit';
 import { errorText, num, t, when } from '../text';
 import { MessageEditor, Preview } from './Message';
+import { OfficialMessage, OfficialPreview, messageReady, templateBody } from './official';
 import { Mode, PaceFields, Phone, STAGES, StageBadge, StartDialog, Status, hoursText, pages, paceBody, paceOf, traceItem, wa } from './parts';
 
 export default function Campaign({ locale, id }) {
@@ -26,6 +29,7 @@ export default function Campaign({ locale, id }) {
   const real = campaign.mode === 'live';
   const pace = paceOf(campaign);
   const editable = campaign.status === 'draft' || campaign.status === 'paused';
+  const stopped = explainMeta(campaign.last_error, locale === 'ar');
   const times = hoursText(p, campaign.start_hour, campaign.end_hour);
   const filter = (value) => {
     setStage(value);
@@ -93,7 +97,7 @@ export default function Campaign({ locale, id }) {
           {campaign.last_error === 'no_access' ? (
             p('توقفت الحملة: من بدأها لم يعد يملك صلاحية الإرسال من هذا الرقم.', 'The campaign stopped: the person who started it can no longer send from this number.')
           ) : (
-            <>
+            stopped ? `${p('توقفت الحملة:', 'The campaign stopped:')} ${stopped.title}. ${stopped.fix}` : <>
               {p('توقفت الحملة لأن آخر الرسائل لم تُرسل:', 'The campaign stopped because the latest messages were not sent:')} <bdi>{campaign.last_error}</bdi>
             </>
           )}
@@ -103,8 +107,8 @@ export default function Campaign({ locale, id }) {
         <Notice
           tone="warn"
           action={
-            <Button kind="quiet" size="small" href={`${base}?tab=accounts`}>
-              {p('الأرقام المربوطة', 'Linked numbers')}
+            <Button kind="quiet" size="small" href={account.official ? `${base}/meta?account=${account.id}` : `${base}?tab=accounts`}>
+              {account.official ? p('واتساب الرسمي', 'Official WhatsApp') : p('الأرقام المربوطة', 'Linked numbers')}
             </Button>
           }
         >
@@ -166,6 +170,7 @@ export default function Campaign({ locale, id }) {
                 cell: (c) => (
                   <span title={c.error || undefined}>
                     <StageBadge locale={locale} person={c} />
+                    {c.stage === 'failed' && explainMeta(c.error, locale === 'ar') && <small className="dsh-sub">{explainMeta(c.error, locale === 'ar').title}</small>}
                     {c.status === 'pending' && c.attempts > 0 && (
                       <small className="dsh-sub">
                         {p('يعاد', 'Retry')} {when(locale, c.next_attempt_at)}
@@ -182,10 +187,10 @@ export default function Campaign({ locale, id }) {
         </Card>
         <aside>
           <Card title={p('الرسالة', 'Message')}>
-            <Preview locale={locale} body={campaign.body} name={data.contacts.find((c) => c.name)?.name} />
+            {campaign.meta ? <OfficialPreview locale={locale} template={campaign.meta.template} values={shownValues(p, campaign.meta)} media={campaign.meta.media} /> : <Preview locale={locale} body={campaign.body} name={data.contacts.find((c) => c.name)?.name} />}
             {real && (
               <small className="dsh-dim">
-                {p(`رسالة كل ${num(campaign.gap_secs)} ثانية، ${times}، وبحد أقصى ${num(campaign.daily_limit)} في اليوم.`, `One every ${num(campaign.gap_secs)} seconds, ${times}, ${num(campaign.daily_limit)} a day at most.`)}
+                {campaign.gap_secs ? p(`رسالة كل ${num(campaign.gap_secs)} ثانية، ${times}، وبحد أقصى ${num(campaign.daily_limit)} في اليوم.`, `One every ${num(campaign.gap_secs)} seconds, ${times}, ${num(campaign.daily_limit)} a day at most.`) : p(`بدون انتظار بين الرسائل، ${times}، وبحد أقصى ${num(campaign.daily_limit)} في اليوم.`, `No wait between messages, ${times}, ${num(campaign.daily_limit)} a day at most.`)}
               </small>
             )}
           </Card>
@@ -198,24 +203,29 @@ export default function Campaign({ locale, id }) {
           <p>{p('تُحذف نتائجها ولا يمكن استرجاعها. الرسائل التي أُرسلت تبقى في محادثاتها.', 'Its results are deleted and cannot be brought back. Messages already sent stay in their chats.')}</p>
         </Confirm>
       )}
-      {dialog === 'edit' && <Edit locale={locale} campaign={campaign} pace={pace} templates={data.templates} reload={reload} onClose={() => setDialog(null)} />}
+      {dialog === 'edit' && <Edit locale={locale} account={account} campaign={campaign} pace={pace} templates={data.templates} reload={reload} onClose={() => setDialog(null)} />}
       {dialog === 'me' && <SendToMe locale={locale} campaign={campaign} onClose={() => setDialog(null)} />}
     </>
   );
 }
 
-function Edit({ locale, campaign, pace: saved, templates, reload, onClose }) {
+/** The campaign's variables as words: the text, or what takes its place for each person. */
+const shownValues = (p, { template, fill }) =>
+  Object.fromEntries(slotsOf(template).map(({ key }) => [key, fill[key]?.kind === 'name' ? p('[الاسم]', '[name]') : fill[key]?.kind === 'column' ? `[${fill[key].column}]` : fill[key]?.text]));
+
+function Edit({ locale, account, campaign, pace: saved, templates, reload, onClose }) {
   const p = t(locale);
   const toast = useToast();
   const [name, setName] = useState(campaign.name);
   const [body, setBody] = useState(campaign.body);
+  const [message, setMessage] = useState(campaign.meta || { template: null, fill: {}, media: null });
   const [pace, setPace] = useState(saved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   async function save() {
     setBusy(true);
     try {
-      await api(wa(`campaigns/${campaign.id}`), { method: 'PUT', body: { name, body, ...paceBody(pace) } });
+      await api(wa(`campaigns/${campaign.id}`), { method: 'PUT', body: { name, ...(account.official ? { template: templateBody(message) } : { body }), ...paceBody(pace) } });
       await reload();
       toast(p('حُفظت التعديلات', 'Changes saved'));
       onClose();
@@ -233,7 +243,7 @@ function Edit({ locale, campaign, pace: saved, templates, reload, onClose }) {
       onClose={onClose}
       actions={
         <>
-          <Button onClick={save} busy={busy} disabled={name.trim().length < 2 || !body.trim()}>
+          <Button onClick={save} busy={busy} disabled={name.trim().length < 2 || !(account.official ? messageReady(message) : body.trim())}>
             {p('حفظ التعديلات', 'Save changes')}
           </Button>
           <Button kind="quiet" onClick={onClose}>
@@ -245,8 +255,15 @@ function Edit({ locale, campaign, pace: saved, templates, reload, onClose }) {
       <Field label={p('اسم الحملة', 'Campaign name')}>
         <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} dir="auto" />
       </Field>
-      <MessageEditor locale={locale} body={body} onChange={setBody} templates={templates} reload={reload} />
-      <PaceFields locale={locale} value={pace} onChange={setPace} />
+      {account.official ? (
+        <>
+          <OfficialPreview locale={locale} template={message.template} values={message.template ? shownValues(p, message) : {}} media={message.media} />
+          <OfficialMessage locale={locale} accountId={account.id} message={message} onChange={setMessage} columns={campaign.columns || []} />
+        </>
+      ) : (
+        <MessageEditor locale={locale} body={body} onChange={setBody} templates={templates} reload={reload} />
+      )}
+      <PaceFields locale={locale} value={pace} onChange={setPace} official={account.official} />
       <Problem locale={locale} error={error} />
     </Dialog>
   );
@@ -262,7 +279,7 @@ function SendToMe({ locale, campaign, onClose }) {
     setBusy(true);
     setError(null);
     try {
-      await api(wa('campaigns/test-message'), { method: 'POST', body: { accountId: campaign.account_id, phone, body: campaign.body } });
+      await api(wa('campaigns/test-message'), { method: 'POST', body: { accountId: campaign.account_id, phone, ...(campaign.meta ? { template: templateBody(campaign.meta) } : { body: campaign.body }) } });
       toast(p('أُرسلت. راجعها على جوالك.', 'Sent. Check your phone.'));
       onClose();
     } catch (err) {
@@ -286,7 +303,7 @@ function SendToMe({ locale, campaign, onClose }) {
         </>
       }
     >
-      <Field label={p('رقمك', 'Your number')} hint={p('رقم آخر غير الرقم المربوط، حتى ترى الرسالة كما يراها العميل.', 'Another number than the linked one, to see the message as a customer does.')}>
+      <Field label={p('رقمك', 'Your number')} hint={p('رقم آخر غير الذي ترسل منه الحملة، حتى ترى الرسالة كما يراها العميل.', 'Another number than the campaign’s, to see the message as a customer does.')}>
         <Input type="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+966 5X XXX XXXX" />
       </Field>
       <Problem locale={locale} error={error} />

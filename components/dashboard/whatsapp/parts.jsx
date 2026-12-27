@@ -73,14 +73,21 @@ export function paceOf(c) {
 /** "Sunday, Monday", or every day. */
 export const daysText = (locale, days) => (days.length === 7 ? t(locale)('كل يوم', 'every day') : days.map((d) => DAYS[locale][d]).join(locale === 'ar' ? '، ' : ', '));
 
+/** An official number (Meta) may send with no gap at all. */
+export const OFFICIAL_PACE = { ...PACE, gapSecs: 0, dailyLimit: 1000 };
+/** The same pace, within what the kind of number allows. */
+export const paceFor = (pace, official) => (official ? { ...pace, gapSecs: 0, dailyLimit: Math.max(Number(pace.dailyLimit) || 0, OFFICIAL_PACE.dailyLimit) } : { ...pace, gapSecs: pace.gapSecs >= 20 ? pace.gapSecs : PACE.gapSecs, dailyLimit: Math.min(Number(pace.dailyLimit) || PACE.dailyLimit, PACE.dailyLimit) });
+/** Seconds a message takes; with no gap, about four leave every second. */
+const secondsOf = (pace) => pace.gapSecs || 0.25;
+
 export function perDay(pace) {
-  const { gapSecs, dailyLimit } = pace;
+  const { dailyLimit } = pace;
   const { startHour, endHour } = hoursOf(pace);
-  return Math.min(Number(dailyLimit) || 0, Math.floor(((endHour - startHour) * 3600) / gapSecs));
+  return Math.min(Number(dailyLimit) || 0, Math.floor(((endHour - startHour) * 3600) / secondsOf(pace)));
 }
 
 /** When to send and how fast. */
-export function PaceFields({ locale, value, onChange }) {
+export function PaceFields({ locale, value, onChange, official }) {
   const p = t(locale);
   const set = (part) => onChange({ ...value, ...part });
   const hours = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => ({ value: from + i, label: hourName(p, from + i) }));
@@ -110,12 +117,17 @@ export function PaceFields({ locale, value, onChange }) {
         </div>
       )}
       <div className="dsh-fields">
-        <Field label={p('الوقت بين كل رسالة والتي بعدها', 'Time between messages')} hint={p('كلما طال الوقت كان رقمك أكثر أمانًا.', 'The longer the gap, the safer your number.')}>
+        <Field label={p('الوقت بين كل رسالة والتي بعدها', 'Time between messages')} hint={official ? p('الرقم الرسمي لا يحتاج إلى انتظار.', 'An official number does not need to wait.') : p('كلما طال الوقت كان رقمك أكثر أمانًا.', 'The longer the gap, the safer your number.')}>
           <Select
             locale={locale}
             value={value.gapSecs}
             onChange={(gapSecs) => set({ gapSecs })}
-            options={[
+            options={official ? [
+              { value: 0, label: p('بدون انتظار (الأسرع)', 'No wait (fastest)') },
+              { value: 5, label: p('5 ثوانٍ', '5 seconds') },
+              { value: 20, label: p('20 ثانية', '20 seconds') },
+              { value: 60, label: p('دقيقة', 'A minute') },
+            ] : [
               { value: 20, label: p('20 ثانية', '20 seconds') },
               { value: 45, label: p('45 ثانية (مناسب لأغلب الأرقام)', '45 seconds (right for most numbers)') },
               { value: 90, label: p('دقيقة ونصف', 'A minute and a half') },
@@ -123,8 +135,8 @@ export function PaceFields({ locale, value, onChange }) {
             ]}
           />
         </Field>
-        <Field label={p('أكثر عدد في اليوم', 'Most messages a day')} hint={p('عند الوصول إليه يكمل الإرسال وحده في اليوم التالي.', 'Once reached, sending carries on by itself the next day.')}>
-          <NumberInput locale={locale} value={value.dailyLimit} onChange={(dailyLimit) => set({ dailyLimit })} min={1} max={1000} by={10} />
+        <Field label={p('أكثر عدد في اليوم', 'Most messages a day')} hint={official ? p('ولدى Meta حد يومي أيضًا لعدد الأشخاص، حسب مستوى رقمك.', 'Meta has its own daily limit on people too, by your number’s level.') : p('عند الوصول إليه يكمل الإرسال وحده في اليوم التالي.', 'Once reached, sending carries on by itself the next day.')}>
+          <NumberInput locale={locale} value={value.dailyLimit} onChange={(dailyLimit) => set({ dailyLimit })} min={1} max={official ? 100000 : 1000} by={official ? 100 : 10} />
         </Field>
       </div>
     </>
@@ -142,6 +154,7 @@ export function StartDialog({ locale, account, total, pace, action, onConfirm, o
         {pace.anytime ? p('، ويبدأ الإرسال الآن.', ', starting now.') : ` ${hoursText(p, startHour, endHour)}${p('،', ',')} ${daysText(locale, days)}.`} {duration(locale, total, pace)}.
       </p>
       <p>{p('أرسل لمن يعرفونك ووافقوا على رسائلك. البلاغات من غيرهم قد توقف رقمك على واتساب.', 'Send to people who know you and agreed to hear from you. Reports from others can get your number banned.')}</p>
+      {account.official && <p>{p('تحاسبك Meta مباشرة على رسائل القوالب حسب أسعارها.', 'Meta charges you directly for template messages at its own rates.')}</p>}
     </Confirm>
   );
 }
@@ -158,7 +171,7 @@ export function duration(locale, people, pace) {
   const p = t(locale);
   const daily = perDay(pace);
   if (!people || !daily) return '';
-  const minutes = Math.ceil((people * pace.gapSecs) / 60);
+  const minutes = Math.ceil((people * secondsOf(pace)) / 60);
   const hours = Math.ceil(minutes / 60);
   if (people <= daily) return minutes < 90 ? p(`تنتهي خلال ${count(minutes, MINUTES)} تقريبًا`, `Done in about ${num(minutes)} min`) : p(`تنتهي خلال ${count(hours, HOURS)} تقريبًا`, `Done in about ${num(hours)} hours`);
   const days = Math.ceil(people / daily);

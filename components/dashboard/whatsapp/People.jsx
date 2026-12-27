@@ -92,7 +92,7 @@ export function ChatPicker({ locale, accountId, chosen, onChange, onLoaded }) {
 const sample = 'رقم الجوال\tالاسم\n+966 50 000 0001\tأبو فهد\n+966 50 000 0002\tنورة';
 
 /** Numbers from a file or a paste. Calls onChange([{ phone, name, e164 }]) once the server has read them. */
-export function NumberList({ locale, accountId, onChange, value }) {
+export function NumberList({ locale, accountId, onChange, value, official }) {
   const p = t(locale);
   const [text, setText] = useState('');
   const [over, setOver] = useState(false);
@@ -112,7 +112,7 @@ export function NumberList({ locale, accountId, onChange, value }) {
     const timer = setTimeout(async () => {
       try {
         const { phones } = await api(wa('campaigns/check'), { method: 'POST', body: { accountId, phones: rows.map((r) => r.phone.slice(0, 40)) } });
-        if (live) onChange(rows.map((r, i) => ({ phone: r.phone.slice(0, 40), name: r.name.slice(0, 200), e164: phones[i] })));
+        if (live) onChange(rows.map((r, i) => ({ phone: r.phone.slice(0, 40), name: r.name.slice(0, 200), vars: r.vars, e164: phones[i] })));
       } catch (err) {
         if (live) setError(err);
       }
@@ -137,7 +137,7 @@ export function NumberList({ locale, accountId, onChange, value }) {
       <div className={over ? 'dsh-drop is-over' : 'dsh-drop'} onDragEnter={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)}>
         <Upload size={24} aria-hidden />
         <b>{p('اسحب ملف Excel أو CSV هنا أو اضغط لاختياره', 'Drop an Excel or CSV file here or press to choose one')}</b>
-        <small>{p('عمود للرقم، وعمود للاسم إن أردت.', 'One column for the number, and one for the name if you like.')}</small>
+        <small>{official ? p('عمود للرقم، وعمود للاسم، وأي أعمدة أخرى لمتغيرات القالب.', 'One column for the number, one for the name, and any others for the template’s variables.') : p('عمود للرقم، وعمود للاسم إن أردت.', 'One column for the number, and one for the name if you like.')}</small>
         <input
           type="file"
           accept=".xlsx,.xls,.csv,.txt,.tsv"

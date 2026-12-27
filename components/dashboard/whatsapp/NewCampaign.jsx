@@ -3,12 +3,14 @@
 import { Check, FlaskConical, MessagesSquare, NotebookTabs, Send } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { valuesFor } from '@/lib/whatsapp/joe13/meta/template';
 import { api, useApi } from '../api';
 import { Button, Choice, Empty, Field, Input, Loading, Notice, PageHead, Problem, Select, useToast } from '../kit';
 import { errorText, num, t } from '../text';
 import { MessageEditor, Preview } from './Message';
+import { NO_MESSAGE, OfficialMessage, OfficialPreview, messageReady, templateBody } from './official';
 import { ChatPicker, NumberList } from './People';
-import { PACE, PaceFields, Phone, StartDialog, daysText, duration, hoursText, pages, paceBody, paceOf, people as peopleText, wa } from './parts';
+import { PACE, PaceFields, Phone, StartDialog, daysText, duration, hoursText, pages, paceBody, paceFor, paceOf, people as peopleText, wa } from './parts';
 
 /** One step of the form; its mark fills in once the step has what it needs. */
 const Step = ({ n, title, about, done, children }) => (
@@ -26,7 +28,7 @@ const Step = ({ n, title, about, done, children }) => (
   </section>
 );
 
-export default function NewCampaign({ locale, template, from }) {
+export default function NewCampaign({ locale, template, from, wanted, official: officialTemplate }) {
   const p = t(locale);
   const router = useRouter();
   const toast = useToast();
@@ -40,6 +42,8 @@ export default function NewCampaign({ locale, template, from }) {
   const [chats, setChats] = useState([]);
   const [numbers, setNumbers] = useState([]);
   const [body, setBody] = useState('');
+  const [message, setMessage] = useState(NO_MESSAGE); // an official number's template
+  const [start, setStart] = useState(officialTemplate ? { id: officialTemplate } : null);
   const [pace, setPace] = useState(PACE);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null); // 'start' | 'save'
@@ -58,10 +62,13 @@ export default function NewCampaign({ locale, template, from }) {
       setBody(earlier.body);
       setPace(paceOf(earlier));
       setMode(earlier.mode);
+      // Its header file is asked for again: Meta drops files after 30 days.
+      if (earlier.template) setStart({ id: earlier.template.id, fill: earlier.template.fill });
     }
-    const own = accounts.find((a) => a.id === earlier?.account_id) || accounts.find((a) => a.connected) || accounts[0];
+    const own = accounts.find((a) => a.id === (earlier?.account_id || wanted)) || accounts.find((a) => a.connected) || accounts[0];
     if (own) setAccountId(own.id);
-  }, [data, accounts, template, from]);
+    if (own?.official && !earlier) setPace(paceFor(PACE, true));
+  }, [data, accounts, template, from, wanted]);
   const onLoaded = useCallback((list) => setChats(list), []);
 
   // The same count the server makes: a person on both lists gets one message.
@@ -88,7 +95,10 @@ export default function NewCampaign({ locale, template, from }) {
   const account = accounts.find((a) => a.id === accountId) || accounts[0];
   const live = mode === 'live';
   const named = name.trim().length >= 2;
-  const written = Boolean(body.trim());
+  const { official } = account;
+  const written = official ? messageReady(message) : Boolean(body.trim());
+  const columns = [...new Set(numbers.flatMap((n) => Object.keys(n.vars || {})))];
+  const example = numbers.find((n) => n.name || Object.values(n.vars || {}).some(Boolean));
   const missing = [!named && p('اسم الحملة', 'a campaign name'), !people.total && p('من تصلهم', 'people'), !written && p('الرسالة', 'the message')].filter(Boolean);
   const offline = live && !account.connected;
   const startLabel = !live ? p('شغّل التجربة', 'Run the test') : pace.anytime ? p('أرسل الآن', 'Send now') : p('ابدأ في الأوقات المحددة', 'Start at the set times');
@@ -101,7 +111,7 @@ export default function NewCampaign({ locale, template, from }) {
     try {
       ({ id } = await api(wa('campaigns'), {
         method: 'POST',
-        body: { name, mode, accountId: account.id, body, ...paceBody(pace), chats: people.chats.map((c) => c.id), numbers: numbers.map(({ phone, name: who }) => ({ phone, name: who })) },
+        body: { name, mode, accountId: account.id, ...(official ? { template: templateBody(message) } : { body }), ...paceBody(pace), chats: people.chats.map((c) => c.id), numbers: numbers.map(({ phone, name: who, vars }) => ({ phone, name: who, ...(official ? { vars } : {}) })) },
       }));
     } catch (err) {
       setError(err);
@@ -137,10 +147,13 @@ export default function NewCampaign({ locale, template, from }) {
                   value={account.id}
                   onChange={(id) => {
                     setAccountId(id);
+                    const next = accounts.find((a) => a.id === id);
+                    setMessage(NO_MESSAGE); // templates belong to one number
+                    if (Boolean(next.official) !== Boolean(official)) setPace(paceFor(pace, next.official));
                     setChosen(new Set());
                     setChats([]);
                   }}
-                  options={accounts.map((a) => ({ value: a.id, label: a.label, about: a.phone && <Phone>{a.phone}</Phone>, tone: a.connected ? 'info' : 'warn' }))}
+                  options={accounts.map((a) => ({ value: a.id, label: a.label, about: (a.phone || a.official) && <>{a.phone && <Phone>{a.phone}</Phone>} {a.official && p('رسمي', 'Official')}</>, tone: a.connected ? 'info' : 'warn' }))}
                 />
               </Field>
             </div>
@@ -173,17 +186,21 @@ export default function NewCampaign({ locale, template, from }) {
               <ChatPicker key={account.id} locale={locale} accountId={account.id} chosen={chosen} onChange={setChosen} onLoaded={onLoaded} />
             </div>
             <div hidden={source !== 'numbers'}>
-              <NumberList locale={locale} accountId={account.id} value={numbers} onChange={setNumbers} />
+              <NumberList locale={locale} accountId={account.id} value={numbers} onChange={setNumbers} official={official} />
             </div>
           </Step>
 
-          <Step n={3} done={written} title={p('الرسالة', 'The message')}>
-            <MessageEditor locale={locale} body={body} onChange={setBody} templates={data.templates} reload={reload} preview={false} />
+          <Step n={3} done={written} title={p('الرسالة', 'The message')} about={official ? p('الرقم الرسمي يبدأ المحادثة بقالب معتمد من Meta.', 'An official number starts a conversation with a template approved by Meta.') : undefined}>
+            {official ? (
+              <OfficialMessage key={account.id} locale={locale} accountId={account.id} message={message} onChange={setMessage} columns={columns} start={start} />
+            ) : (
+              <MessageEditor locale={locale} body={body} onChange={setBody} templates={data.templates} reload={reload} preview={false} />
+            )}
           </Step>
 
           {live && (
-            <Step n={4} done title={p('موعد الإرسال وسرعته', 'When and how fast')} about={p('واتساب قد يوقف رقمًا يرسل كثيرًا وبسرعة لأشخاص لا يعرفونه.', 'WhatsApp may ban a number that sends a lot, fast, to people who do not know it.')}>
-              <PaceFields locale={locale} value={pace} onChange={setPace} />
+            <Step n={4} done title={p('موعد الإرسال وسرعته', 'When and how fast')} about={official ? undefined : p('واتساب قد يوقف رقمًا يرسل كثيرًا وبسرعة لأشخاص لا يعرفونه.', 'WhatsApp may ban a number that sends a lot, fast, to people who do not know it.')}>
+              <PaceFields locale={locale} value={pace} onChange={setPace} official={official} />
             </Step>
           )}
         </div>
@@ -195,7 +212,7 @@ export default function NewCampaign({ locale, template, from }) {
                 <span className="dsh-mark" aria-hidden>{[...sampleName][0]}</span>
                 <b><bdi>{sampleName}</bdi></b>
               </header>
-              <Preview locale={locale} body={body} name={sampleName} />
+              {official ? <OfficialPreview locale={locale} template={message.template} values={valuesFor(message.fill, { name: sampleName, vars: example?.vars })} media={message.media} /> : <Preview locale={locale} body={body} name={sampleName} />}
             </div>
             <dl className="dsh-sum" aria-live="polite">
               <div>

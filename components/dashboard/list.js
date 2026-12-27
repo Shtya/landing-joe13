@@ -28,6 +28,8 @@ function splitLine(line, separator) {
  * With a heading row the columns can be in any order; without one: phone, then
  * name, then the extra columns in their order. `isPhone` tells a number from
  * other cells; calls only ring Saudi mobiles, WhatsApp takes any country.
+ * `vars` holds every other column that has a heading, for the variables of an
+ * official WhatsApp template.
  */
 export function readList(text, extra = [], isPhone = saudiMobile) {
   const lines = text.replace(/^\ufeff/, '').split(/\r?\n/).filter((line) => line.trim());
@@ -35,6 +37,7 @@ export function readList(text, extra = [], isPhone = saudiMobile) {
   const separator = ['\t', ';', ',', '،'].find((s) => lines[0].includes(s)) || '\t';
   const rows = lines.map((line) => splitLine(line, separator));
   const columns = {};
+  let others = [];
   if (!rows[0].some(isPhone) && rows[0].some((c) => PHONE.test(c))) {
     const head = rows.shift();
     const taken = new Set();
@@ -46,6 +49,7 @@ export function readList(text, extra = [], isPhone = saudiMobile) {
         taken.add(i);
       }
     }
+    others = head.map((heading, i) => [heading.slice(0, 60), i]).filter(([heading, i]) => heading && !taken.has(i));
   } else {
     const at = Math.max(0, (rows.find((r) => r.some(isPhone)) || rows[0]).findIndex((c) => isPhone(c)));
     columns.phone = at;
@@ -54,7 +58,7 @@ export function readList(text, extra = [], isPhone = saudiMobile) {
     });
   }
   const cell = (row, key) => row[columns[key]] || '';
-  return rows.map((r) => ({ phone: cell(r, 'phone'), name: cell(r, 'name'), fields: Object.fromEntries(extra.map((f) => [f.key, cell(r, f.key)])) }));
+  return rows.map((r) => ({ phone: cell(r, 'phone'), name: cell(r, 'name'), fields: Object.fromEntries(extra.map((f) => [f.key, cell(r, f.key)])), vars: Object.fromEntries(others.map(([heading, i]) => [heading, (r[i] || '').slice(0, 500)])) }));
 }
 
 /** The first sheet of an Excel file, as if it had been pasted. */

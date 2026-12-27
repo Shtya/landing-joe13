@@ -293,6 +293,7 @@ export function MessageHoverActions({
 const MESSAGE_MENU_WIDTH = 216;
 
 export function MessageActionMenu({
+	official, // Meta's API cannot edit a sent message
 	open,
 	message,
 	locale,
@@ -453,7 +454,7 @@ export function MessageActionMenu({
 	// WhatsApp only applies an edit within 15 minutes of sending; after that it is dropped silently.
 	const sentAtMs = new Date(message.providerTimestamp || message.created_at || 0).getTime();
 	const canEditText =
-		isOutboundText && Number.isFinite(sentAtMs) && Date.now() - sentAtMs <= 15 * 60_000;
+		!official && isOutboundText && Number.isFinite(sentAtMs) && Date.now() - sentAtMs <= 15 * 60_000;
 	const actions = [
 		{ id: 'reply', label: ar ? 'رد' : 'Reply', icon: Reply, group: 'core' },
 		hasCopyableText && { id: 'copy', label: ar ? 'نسخ النص' : 'Copy text', icon: Copy, group: 'core' },

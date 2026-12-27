@@ -9,6 +9,8 @@
  * under the explanation (null when it would only repeat the title).
  */
 
+import { explainMeta } from '@/lib/whatsapp/joe13/meta/errors';
+
 const COPY = {
 	offline: {
 		en: ['Could not reach the server', 'Check your internet connection, then retry.'],
@@ -99,6 +101,11 @@ export function sendFailureKind(message) {
 }
 
 export function explainSendFailure(message, ar = false) {
+	// JOE13: an official number's refusal carries Meta's own code, "(#131047) …"
+	const metaCode = Number(whatsappRefusalCode(message)) || 0;
+	const reason = message?.sendError || (metaCode >= 1000 ? `(#${metaCode})` : '');
+	const meta = /\(#\d+\)/.test(reason) && explainMeta(reason, ar);
+	if (meta) return { kind: 'meta', ...meta, detail: reason, code: null };
 	const kind = sendFailureKind(message);
 	const [title, fix] = COPY[kind][ar ? 'ar' : 'en'];
 	const refusal = whatsappRefusalCode(message);

@@ -261,3 +261,11 @@ html body :is(.wa-input-pill, .wa-desktop-search-inline, .wa-m-search, .wa-findb
 }
 /* The search in a menu, such as Assign chat. */
 html body .wa-ui-search > .wa-ui-input:not(#wa-st):not(#wa-st2):not(#wa-st3):not(#wa-st4):not(#j13):focus { border-color: var(--j13-blue-ink, #2456d6) !important; outline: 0 !important; box-shadow: none !important; }
+
+/* ------------------------------------------------- official numbers (Meta) */
+html body .joe13-wa .j13-window { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 16px; font-size: 0.8125rem; color: var(--j13-ink-2); background: var(--j13-card); border-top: 1px solid var(--j13-line); }
+.joe13-wa .j13-window > svg { flex: none; color: var(--j13-blue-ink); }
+.joe13-wa .j13-window p { flex: 1 1 220px; min-width: 0; line-height: 1.6; }
+.joe13-wa .j13-window .j13-btn { min-height: 34px; padding-inline: 14px; }
+html body .joe13-wa .j13-window.is-closed { padding: 16px; font-size: 0.9rem; color: var(--j13-ink); }
+.joe13-wa .j13-window.is-closed .j13-btn { min-height: 42px; }

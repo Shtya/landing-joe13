@@ -343,6 +343,7 @@ import { JOE13_WORKSPACE_TABS, joe13RemovedTab } from '../../../../joe13/removed
 import { useDashboardNav } from '../../../../joe13/dashboard-nav';
 import LinkScreen from '../../../../joe13/LinkScreen';
 import NumbersPage from '../../../../joe13/NumbersPage';
+import { OfficialWindow, useOfficialWindow } from '../../../../joe13/OfficialWindow';
 import ProfilePage from '../../../../joe13/ProfilePage';
 
 // JOE13: the button that lists who has WhatsApp open now. Hidden for now; true brings it back.
@@ -683,8 +684,11 @@ function readWhatsAppDeepLink() {
 		// Connection alerts link to the accounts tab, where the QR is.
 		const tab = url.searchParams.get('tab');
 		if (accountId || conversationId || tab) {
-			whatsAppDeepLink.accountId = accountId || null;
-			whatsAppDeepLink.conversationId = conversationId || null;
+			// JOE13: ?tab= stays in the URL, so a second read must not forget the chat still to be opened.
+			if (accountId || conversationId) {
+				whatsAppDeepLink.accountId = accountId || null;
+				whatsAppDeepLink.conversationId = conversationId || null;
+			}
 			whatsAppDeepLink.tab = tab === 'accounts' ? 'accounts' : null;
 			url.searchParams.delete('accountId');
 			url.searchParams.delete('conversationId');
@@ -4123,6 +4127,9 @@ function WhatsAppWorkspaceContent() {
 	const whatsappNotificationsEnabled = currentAccess.notificationsEnabled !== false;
 	whatsappNotificationsEnabledRef.current = whatsappNotificationsEnabled && !showcaseOnly;
 	const canUseWhatsApp = Boolean(currentAccess.canUse);
+	// JOE13: an official number (Meta Cloud API) has no QR code, and rules of its own for writing first.
+	const officialNumber = selectedAccount?.providerName === 'meta';
+	const officialWindow = useOfficialWindow(conversationId, officialNumber, effectiveMessages[effectiveMessages.length - 1]?.id);
 	// The chat narrows while the info panel is open (wa-desktop.css), without :has() on the shell.
 	const groupInfoOverlayRef = useCallback(node => {
 		document.querySelector('.wa-web-desktop')?.toggleAttribute('data-gi-open', Boolean(node));
@@ -9839,7 +9846,7 @@ function WhatsAppWorkspaceContent() {
 	useEffect(() => {
 		const id = selectedAccount?.id;
 		const status = selectedAccount?.status;
-		if (!id || !['connecting', 'qr_pending', 'disconnected', 'error'].includes(status)) {
+		if (!id || officialNumber || !['connecting', 'qr_pending', 'disconnected', 'error'].includes(status)) {
 			return undefined;
 		}
 		// Nothing on offer (no QR / pairing code) means nobody is linking right now: a
@@ -9893,7 +9900,7 @@ function WhatsAppWorkspaceContent() {
 		});
 		poller.start();
 		return () => poller.stop();
-	}, [selectedAccount?.id, selectedAccount?.status, loadAccounts]);
+	}, [selectedAccount?.id, selectedAccount?.status, officialNumber, loadAccounts]);
 
 	const createAccount = async event => {
 		event.preventDefault();
@@ -9998,7 +10005,7 @@ function WhatsAppWorkspaceContent() {
 			setSessionProbeDone(true);
 			return;
 		}
-		if (!canManageWhatsApp) {
+		if (!canManageWhatsApp || officialNumber) {
 			setSessionProbeDone(true);
 			return;
 		}
@@ -17282,7 +17289,7 @@ function WhatsAppWorkspaceContent() {
 	const openScreenRef = useRef(null);
 	const openScreen = (() => {
 		const shown = openScreenRef.current;
-		if (demo.settings.enabled || bootStatus === 'error') return 'chats';
+		if (demo.settings.enabled || bootStatus === 'error' || officialNumber) return 'chats';
 		if (conversations.length > 0 || syncingInbox) return 'chats';
 		if (accounts.some(account => account.status === 'connected')) return 'chats';
 		// An empty search or filter is not an empty inbox.
@@ -19845,6 +19852,7 @@ function WhatsAppWorkspaceContent() {
 												) : !activeMessageGroup &&
 												  canUseWhatsApp &&
 												  !demo.settings.enabled &&
+												  !officialNumber &&
 												  conversationMessages.length > 0 ? (
 													// The server ran out of stored history; the phone may still have more.
 													<button
@@ -20889,6 +20897,7 @@ function WhatsAppWorkspaceContent() {
 																				.find(Boolean)}
 																			busy={pendingMessageActions.has(message.id)}
 																			accountId={accountId}
+																			official={officialNumber}
 																			conversationId={conversationId}
 																			canUseBoard={
 																				!demo.settings.enabled &&
@@ -21029,7 +21038,16 @@ function WhatsAppWorkspaceContent() {
 										}
 										onSelect={suggestion => setDraft(suggestion)}
 									/>
-									{canComposeInConversation ? (
+									{conversationId && officialWindow && canComposeInConversation ? (
+										<OfficialWindow
+											locale={locale}
+											accountId={accountId}
+											conversationId={conversationId}
+											name={selectedConversationTitle}
+											window={officialWindow}
+										/>
+									) : null}
+									{canComposeInConversation && officialWindow && !officialWindow.open ? null : canComposeInConversation ? (
 										<form
 											onSubmit={sendMessage}
 											onPaste={handleComposerPaste}
@@ -23240,7 +23258,7 @@ function WhatsAppWorkspaceContent() {
 									</small>
 								</span>
 							</button>
-							{deleteMessageTarget.direction === 'outbound' && (
+							{deleteMessageTarget.direction === 'outbound' && !officialNumber && (
 								<button type="button" className="wa-dx__choice is-strong" onClick={() => void deleteSelectedMessage('everyone')}>
 									<span className="wa-dx__choice-icon" aria-hidden="true">
 										<Users size={18} strokeWidth={2.1} />

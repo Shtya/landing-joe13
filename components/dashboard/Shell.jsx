@@ -1,6 +1,6 @@
 'use client';
 
-import { AudioLines, Bot, ChartColumn, ChevronsUpDown, Languages, LayoutGrid, ListChecks, LogOut, Megaphone, Menu as MenuIcon, MessageCircle, MessagesSquare, Moon, Palette, PanelRightClose, PanelRightOpen, Phone, PhoneOff, Settings, SlidersHorizontal, Smartphone, Sun, User, UserCog, Users } from 'lucide-react';
+import { AudioLines, BadgeCheck, Bot, ChartColumn, ChevronsUpDown, Languages, LayoutGrid, ListChecks, LogOut, Megaphone, Menu as MenuIcon, MessageCircle, MessagesSquare, Moon, Palette, PanelRightClose, PanelRightOpen, Phone, PhoneOff, Settings, SlidersHorizontal, Smartphone, Sun, User, UserCog, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -179,6 +179,7 @@ export default function Shell({ locale, user, role, children }) {
                 <div className="dsh-sub-nav" role="group" aria-label={p('واتساب', 'WhatsApp')}>
                   {waItem(['chats', MessagesSquare, p('المحادثات', 'Chats')])}
                   {item([`${base}/whatsapp/campaigns`, Megaphone, p('الحملات', 'Campaigns'), `${base}/whatsapp/campaigns`], 17)}
+                  {item([`${base}/whatsapp/meta`, BadgeCheck, p('واتساب الرسمي', 'Official WhatsApp')], 17)}
                   {[
                     ['settings', Settings, p('الإعدادات', 'Settings')],
                     ['profile', User, p('الملف الشخصي', 'Profile')],

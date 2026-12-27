@@ -228,7 +228,7 @@ html:has(.dsh) { scrollbar-color: var(--scroll, #33415f) transparent; scrollbar-
 .dsh-dialog > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .dsh-dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 22px 24px 0; }
 .dsh-dialog h2 { font-size: 1.2rem; }
-.dsh-dialog-body { display: grid; gap: 18px; align-content: start; flex: 1; min-height: 0; padding: 14px 24px 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dsh-dialog-body { display: grid; grid-auto-rows: max-content; gap: 18px; align-content: start; flex: 1; min-height: 0; padding: 14px 24px 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .dsh-dialog footer { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
 .dsh-dialog.is-side { width: min(500px, 100vw); height: 100dvh; max-height: none; margin: 0; margin-inline-start: auto; border-width: 0; border-radius: 0; }
 .dsh-dialog.is-side[open] { animation-name: dsh-side; }
@@ -696,4 +696,81 @@ html:has(.dsh) { scrollbar-color: var(--scroll, #33415f) transparent; scrollbar-
   .dsh-funnel:has(> :nth-child(5)) > div:nth-child(odd) { padding-inline-start: 0; border: 0; }
   .dsh .dsh-report-scope > .dsh-select { flex: 1 1 100%; }
   .dsh-days li > div { height: 120px; }
+}
+
+/* ------------------------------------------------- official WhatsApp (Meta) */
+.dsh-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); }
+.dsh .dsh-kinds a { display: flex; align-items: center; gap: 15px; padding: 13px 18px; font-size: 0.9rem; color: var(--ink-2); border-radius: 11px; transition: background-color 0.14s; }
+.dsh-kinds a:hover { background: var(--hover); }
+.dsh-kinds svg { flex: none; }
+.dsh-kinds b { display: block; font-size: 1rem; color: var(--ink); }
+.dsh .dsh-kinds [aria-current] { color: var(--ink); background: var(--blue-soft); box-shadow: inset 0 0 0 1.5px var(--blue-ink); }
+.dsh-kinds [aria-current] svg { color: var(--blue-ink); }
+
+/* The number itself, as large as a sign: it fills in once Meta has answered. */
+.dsh-plate { display: flex; align-items: center; gap: 15px; min-width: 0; }
+.dsh .dsh-plate > .dsh-mark { flex: none; width: 52px; height: 52px; font-size: 1.35rem; font-weight: 600; color: var(--blue-ink); background: var(--blue-soft); border-radius: 50%; }
+.dsh-plate > div { min-width: 0; }
+.dsh-plate > div > :is(b, bdi) { display: block; overflow-wrap: anywhere; }
+.dsh-plate > div > bdi { width: fit-content; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.dsh-plate.is-big { flex-wrap: wrap; gap: 16px 22px; }
+.dsh .dsh-plate.is-big > .dsh-mark { width: 84px; height: 84px; font-size: 2.1rem; }
+.dsh-plate.is-big > div:nth-child(2) { flex: 1 1 280px; }
+.dsh-plate.is-big > div > bdi { margin-block: 1px 9px; font-size: 1.85rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.dsh-plate h2 { display: flex; align-items: center; gap: 7px; color: var(--ink-2); }
+.dsh-plate h2 svg { flex: none; color: var(--blue-ink); }
+.dsh-official-number { gap: 24px; }
+
+/* The test: one line from here to Meta, lit part by part. */
+.dsh .dsh-card.dsh-test { gap: 20px; }
+.dsh-line { display: grid; }
+.dsh-line li { position: relative; display: flex; gap: 14px; padding-bottom: 18px; }
+.dsh-line li:last-child { padding-bottom: 0; }
+.dsh-line li:not(:last-child)::before { content: ''; position: absolute; top: 28px; bottom: 0; inset-inline-start: 13px; width: 2px; background: var(--line); transition: background-color 0.25s; }
+.dsh-line li.is-ok::before { background: var(--good); }
+.dsh-line li > span { flex: none; display: grid; place-items: center; width: 28px; height: 28px; color: var(--ink-3); background: var(--canvas); border: 1.5px solid var(--edge); border-radius: 50%; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+.dsh .dsh-line li.is-ok > span { color: var(--surface); background: var(--good); border-color: var(--good); }
+.dsh .dsh-line li.is-bad > span { color: var(--surface); background: var(--bad); border-color: var(--bad); }
+.dsh-line li > div { min-width: 0; padding-top: 2px; }
+.dsh-line b { display: block; font-weight: 500; }
+.dsh-line small { display: block; color: var(--ink-2); overflow-wrap: anywhere; }
+.dsh-line .is-bad small bdi { display: block; margin-top: 4px; color: var(--ink-3); }
+
+.dsh-more > summary { width: fit-content; font-weight: 500; color: var(--blue-ink); cursor: pointer; }
+.dsh-more[open] > summary { margin-bottom: 14px; }
+.dsh-notice ul { display: grid; gap: 4px; }
+
+/* A template as WhatsApp draws it: file, heading, text, small print, buttons. */
+.dsh .dsh-bubble { display: grid; width: min(100%, 300px); overflow: hidden; color: #fff; background: #2d4c87; border-radius: 12px; border-start-end-radius: 3px; }
+[data-theme='light'] .dsh .dsh-bubble, [data-theme='light'].dsh .dsh-bubble { color: var(--ink); background: #d1e1ff; }
+.dsh .dsh-bubble > p, [data-theme='light'] .dsh .dsh-bubble > p { padding: 10px 14px; color: inherit; background: none; border-radius: 0; }
+.dsh-bubble > b { padding: 10px 14px 0; }
+.dsh-bubble > small { padding: 0 14px 10px; opacity: 0.75; }
+.dsh-bubble > img { display: block; width: 100%; max-height: 190px; object-fit: cover; }
+.dsh-bubble-file { display: grid; place-items: center; gap: 6px; min-height: 104px; padding: 12px; font-style: normal; font-size: 0.8125rem; background: rgba(0, 0, 0, 0.16); overflow-wrap: anywhere; }
+[data-theme='light'] .dsh-bubble-file { background: rgba(24, 58, 130, 0.1); }
+.dsh-bubble mark { padding: 1px 6px; color: inherit; background: rgba(255, 255, 255, 0.22); border-radius: 5px; unicode-bidi: isolate; }
+[data-theme='light'] .dsh-bubble mark { background: rgba(255, 255, 255, 0.75); }
+.dsh-bubble ul { display: grid; border-top: 1px solid rgba(127, 160, 220, 0.4); }
+.dsh-bubble li { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; font-size: 0.9rem; font-weight: 500; }
+.dsh-bubble li + li { border-top: 1px solid rgba(127, 160, 220, 0.4); }
+
+.dsh-official { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 14px; }
+.dsh-official > li { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); }
+.dsh-official > li > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dsh-official h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.dsh-official footer { display: flex; align-items: center; gap: 4px; }
+.dsh-official footer > :first-child.is-quiet { margin-inline-end: auto; }
+.dsh .dsh-official .dsh-wa-preview { min-height: 150px; max-height: 260px; }
+.dsh-templates.is-pick { grid-template-columns: minmax(0, 1fr); max-height: 300px; overflow-x: hidden; }
+.dsh-templates.is-pick li { gap: 12px; padding-inline-end: 14px; }
+.dsh-templates.is-pick li > svg { flex: none; color: var(--blue-ink); }
+.dsh-drop.is-slim { padding: 18px; }
+.dsh-button-edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px; background: var(--canvas); border: 1px solid var(--line); border-radius: 12px; }
+.dsh-button-edit > .dsh-field { flex: 1 1 170px; }
+@media (max-width: 700px) {
+  .dsh .dsh-kinds a { align-items: flex-start; gap: 10px; padding: 12px; }
+  .dsh-kinds { grid-template-columns: 1fr; }
+  .dsh-plate.is-big > div > bdi { font-size: 1.45rem; }
+  .dsh .dsh-plate.is-big > .dsh-mark { width: 60px; height: 60px; font-size: 1.5rem; }
 }

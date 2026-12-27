@@ -296,7 +296,7 @@ export function AccountSwitcherDropdown({
 											<span className="wa-asw__dot" aria-hidden="true" />
 										</span>
 										<span className="wa-asw-row__copy">
-											<span className="wa-asw-row__name">{account.label}</span>
+											<span className="wa-asw-row__name">{account.label}{account.providerName === 'meta' ? ` (${locale === 'ar' ? 'رسمي' : 'Official'})` : ''}</span>
 											<span className="wa-asw-row__sub">
 												<span className={`wa-asw-row__state is-${tone}`}>{meta.label}</span>
 												<span className="wa-asw-row__sep" aria-hidden="true" />

@@ -92,6 +92,19 @@ prompts, online, statuses, calls, documents, email memo) are hidden and their co
 - "Test" campaigns make up results and send nothing.
 - The report (`/dashboard/reports`) reads these tables through `lib/reports/whatsapp.mjs`, added to the same API as `reports/whatsapp`.
 
+## Official numbers (Meta WhatsApp Cloud API, JOE13's own)
+
+A number can be linked from the phone (QR code, Baileys) or be an official number at Meta. Both are rows in `whatsapp_accounts`; an official one has `provider_name = 'meta'`. Chats, campaigns, AI replies and reports read the same tables, so they work for both.
+
+- Page: `/dashboard/whatsapp/meta` (`components/dashboard/whatsapp/Meta.jsx`, `TemplateEditor.jsx`, `official.jsx`, `Kinds.jsx`). Admins enter the Phone Number ID, WABA ID, permanent token and app secret, test them, then turn the number on.
+- Backend: `lib/whatsapp/joe13/meta/` (Graph calls, settings, webhook, templates, error texts) and `lib/whatsapp/src/whatsapp/providers/meta-cloud.provider.js`. API under `/api/v1/joe13/meta`.
+- Settings are in `wa_meta_accounts`. The token and app secret are encrypted with the WhatsApp session key (see Keys above) and are never sent back to the browser. On a server with other keys the number shows "saved on another server": enter them again there.
+- Receiving needs a public **https** address: Meta calls `/api/v1/joe13/meta/webhook`. "Link receiving automatically" sets it for this account only; by hand, use the Callback URL and verify token shown on the page. On plain http, sending works but replies, deliveries and reads do not arrive.
+- Meta's 24-hour rule: free text only within 24 hours of the customer's last message, otherwise an approved template. The chat shows which applies (`components/whatsapp/joe13/OfficialWindow.jsx`).
+- Campaigns from an official number always send a template. Its variables come from fixed text, the customer's name, or a column of the uploaded list. No gap between messages by default; a refused token or a payment problem pauses the campaign and keeps the people who were not sent to.
+- `META_GRAPH_API_VERSION` changes the Graph API version (default in `graph.js`). Meta retires each version after about two years.
+- Edits in the copied screen, to redo after bringing a newer So7baFit version over: `whatsapp-workspace.jsx` (search `officialNumber`, and `readWhatsAppDeepLink`), `WaMessageMenus.jsx` (`official`), `WaChatListControls.jsx` (the "Official" label), `wa-send-failure.js` (`explainMeta`); in the backend, `whatsapp-provider-manager`, `whatsapp-accounts` and `whatsapp-sync` services.
+
 ## Teams (JOE13's own rules)
 
 - Roles are in `dash_users.role`: `super_admin`, `admin`, `coach` (an employee). `admin_id` is the admin an employee works under. Accounts are managed on `/dashboard/users` (`lib/agent/users.js`).
@@ -117,5 +130,7 @@ From `scripts/whatsapp-port/` (So7baFit at `E:\.env\Me\So7baFit`):
 - [x] Screen: 259 scripts + 46 stylesheets; every API call it makes has a backend route (except the two listed above)
 - [x] Built (`next build`) and tested in a copy: chats list, Habits chat, Arabic and English, socket, leaving the page puts the dashboard back as it was
 - [x] Campaigns: tested with a pretend number (send, delivered, read, reply, stop, not on WhatsApp, retry, daily limit, pause, edit, export)
+- [x] Official numbers: tested against a pretend Meta server only
+- [ ] Official numbers with a real Meta account
 - [ ] Link a real number and test sending/receiving (needs the company phone to scan the QR)
 - [ ] AI parts with real provider keys

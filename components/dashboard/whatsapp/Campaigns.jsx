@@ -96,8 +96,8 @@ export default function Campaigns({ locale }) {
       <Problem locale={locale} error={error} />
 
       {!accounts.length ? (
-        <Empty title={p('اربط رقم واتساب أولًا', 'Link a WhatsApp number first')} action={<Button href={`${base}?tab=chats`}>{p('اربط رقمًا', 'Link a number')}</Button>}>
-          {p('الحملات تُرسل من رقمك المربوط.', 'Campaigns are sent from your linked number.')}
+        <Empty title={p('اربط رقم واتساب أولًا', 'Link a WhatsApp number first')} action={<div className="dsh-row"><Button href={`${base}?tab=chats`}>{p('اربط رقمًا', 'Link a number')}</Button><Button kind="quiet" href={`${base}/meta`}>{p('أضف رقمًا رسميًا', 'Add an official number')}</Button></div>}>
+          {p('الحملات تُرسل من رقم مربوط من موبايلك، أو من رقم رسمي عند Meta.', 'Campaigns are sent from a number linked from your phone, or an official one at Meta.')}
         </Empty>
       ) : !campaigns.length ? (
         <Empty title={p('ابدأ بأول حملة', 'Start your first campaign')} action={create}>
@@ -140,6 +140,7 @@ export default function Campaigns({ locale }) {
                             <span>{when(locale, c.created_at)}</span>
                             {c.mode === 'test' && <span>{p('تجربة بدون إرسال', 'Test, nothing sent')}</span>}
                             {accounts.length > 1 && <bdi>{c.account}</bdi>}
+                            {c.template && <span>{p('رسمي', 'Official')}</span>}
                           </small>
                         </div>
                       </div>
@@ -207,7 +208,7 @@ export default function Campaigns({ locale }) {
         <header>
           <div>
             <h2>{p('قوالب الرسائل', 'Message templates')}</h2>
-            <p>{p('رسائل جاهزة تبدأ منها أي حملة.', 'Ready messages to start any campaign from.')}</p>
+            <p>{p('رسائل جاهزة لحملات الأرقام المربوطة. قوالب الرقم الرسمي في صفحته.', 'Ready messages for campaigns from linked numbers. An official number’s templates are on its own page.')}</p>
           </div>
           {templates.length > 0 && (
             <Button kind="quiet" icon={Plus} onClick={() => setAdding(true)}>
